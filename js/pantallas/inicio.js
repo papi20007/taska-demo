@@ -1,7 +1,7 @@
 /*
   PANTALLA 1: INICIO
   ------------------
-  1. Portada: el nombre, una frase, las dos opciones (busco trabajo / busco
+  1. Portada: el logo en grande (lo primero que se ve), el lema, las dos opciones (busco trabajo / busco
      personal) y una pila de perfiles de ejemplo que se van pasando.
   2. Cómo funciona, en tres pasos.
 */
@@ -38,6 +38,8 @@ Pantallas.inicio = (function () {
       .concat(todos.filter(function (t) { return !t.referenciaConfirmada; }))
       .slice(0, 5);
 
+    const preguntas = Pantallas.registro.total;
+
     // La animación de entrada de la portada solo se ve la primera vez en la sesión.
     const entrada = !sessionStorage.getItem("vioPortada");
     sessionStorage.setItem("vioPortada", "1");
@@ -47,14 +49,14 @@ Pantallas.inicio = (function () {
       '<section class="hero' + (entrada ? " hero--entrada" : "") + '">' +
       '<div class="hero__texto">' +
       '<div class="hero__marca">' + UI.logo("logo--hero") +
-      '<div><p class="hero__nombre">' + esc(CONFIG.nombre) + "</p>" +
+      '<div class="hero__firma"><p class="hero__nombre">' + esc(CONFIG.nombre) + "</p>" +
       '<p class="hero__lema">' + esc(CONFIG.lema) + "</p></div></div>" +
-      '<h1 class="hero__titulo">Oficios con referencias <span class="resalte">confirmadas</span>.</h1>' +
+      '<h1 class="hero__titulo">Tu trabajo <span class="resalte">habla por ti</span>.</h1>' +
       '<p class="hero__bajada">Sin currículum. Conectamos a personas que saben un oficio con empresas y hogares que necesitan contratar.</p>' +
       '<p class="hero__como">' + icono("check") +
       "<span>Llamamos a un empleador o cliente anterior de cada persona. Si da buenas referencias, su perfil dice <strong>Referencia confirmada</strong>.</span></p>" +
       '<div class="elecciones">' +
-      eleccion("eleccion--trabajo", "#registro/1", "maletin", "Busco trabajo", "Crea tu perfil con 10 preguntas cortas") +
+      eleccion("eleccion--trabajo", "#registro/1", "maletin", "Busco trabajo", "Crea tu perfil con " + preguntas + " preguntas cortas") +
       eleccion("eleccion--personal", "#buscar", "buscar", "Busco personal", "Mira perfiles con referencias") +
       "</div>" +
       "</div>" +
@@ -76,15 +78,39 @@ Pantallas.inicio = (function () {
       '<section class="como" data-revelar>' +
       "<h2>Cómo funciona</h2>" +
       '<ol class="pasos">' +
-      paso(1, "Creas tu perfil", "Respondes 10 preguntas cortas: tus oficios, tu zona y cuándo puedes trabajar. No necesitas currículum.") +
+      paso(1, "Creas tu perfil", "Respondes " + preguntas + " preguntas cortas: tus oficios, dónde vives y cuándo puedes trabajar. No necesitas currículum.") +
       paso(2, "Llamamos a tu referencia", "Hablamos con un empleador o cliente anterior. Si da buenas referencias, tu perfil muestra " + UI.insignia({ referenciaConfirmada: true }) + ".") +
       paso(3, "Te llaman para trabajar", "Empresas y hogares piden tu contacto. Nosotros te llamamos para presentarte la oferta.") +
       "</ol>" +
       '<a class="boton boton--principal como__accion" href="#registro/1">Crear mi perfil</a>' +
       "</section>";
 
+    marcaEnEncabezado(app.querySelector(".hero__marca"));
     inclinar(app.querySelector(".hero__escena"));
     pasarTarjetas(app.querySelector(".pila"));
+  }
+
+  /*
+    En la portada el logo grande ocupa el lugar del logo del encabezado.
+    Cuando el logo grande sale de la pantalla al bajar, aparece el chico
+    arriba; al volver a subir, se esconde otra vez. Así nunca hay dos.
+  */
+  let vigia = null;
+  function marcaEnEncabezado(marca) {
+    if (vigia) vigia.disconnect();
+    const encabezado = document.querySelector(".encabezado");
+    if (!marca || !("IntersectionObserver" in window)) {
+      encabezado.classList.add("encabezado--marca");
+      return;
+    }
+    encabezado.classList.remove("encabezado--marca");
+    vigia = new IntersectionObserver(
+      function (entradas) {
+        encabezado.classList.toggle("encabezado--marca", !entradas[0].isIntersecting);
+      },
+      { rootMargin: "-64px 0px 0px 0px" }
+    );
+    vigia.observe(marca);
   }
 
   /*

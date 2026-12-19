@@ -5,8 +5,8 @@
   No hay servidor: si se borran los datos del navegador, el demo vuelve al inicio.
 */
 const Almacen = (function () {
-  const CLAVE = "demo-plataforma-datos-v3"; // si cambian los datos de ejemplo, sube el número
-  const CLAVE_BORRADOR = "demo-plataforma-borrador-v3";
+  const CLAVE = "demo-plataforma-datos-v4"; // si cambian los datos de ejemplo, sube el número
+  const CLAVE_BORRADOR = "demo-plataforma-borrador-v4";
   const DIA = 24 * 60 * 60 * 1000;
 
   // Arma los datos del primer uso a partir de js/datos.js
@@ -17,6 +17,7 @@ const Almacen = (function () {
       siguienteId: 100,
       trabajadores: DATOS_EJEMPLO.trabajadores.map(function (t) {
         const copia = Object.assign({ foto: null, ejemplo: true }, t);
+        copia.municipio = Territorio.municipioDe(t.departamento, t.distrito);
         copia.creado = new Date(ahora - t.diasAtras * DIA).toISOString();
         delete copia.diasAtras;
         return copia;

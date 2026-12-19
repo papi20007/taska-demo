@@ -46,11 +46,12 @@ Pantallas.perfil = {
       '<div class="perfil__cabeza">' +
       UI.avatar(t, "grande") +
       "<div><h1>" + esc(t.nombre) + "</h1>" +
-      '<p class="tarjeta__dato">' + icono("ubicacion") + esc(t.zona) + "</p></div>" +
+      '<p class="tarjeta__dato">' + icono("ubicacion") + esc(Territorio.lugar(t)) + "</p></div>" +
       "</div>" +
       confianza +
       '<section class="perfil__bloque"><h2>Oficios</h2><ul class="habilidades">' + habilidades + "</ul></section>" +
       '<section class="perfil__bloque perfil__datos">' +
+      (t.edad ? '<div><h2>Edad</h2><p class="tarjeta__dato">' + icono("persona") + esc(UI.textoDe(CONFIG.edades, t.edad)) + "</p></div>" : "") +
       '<div><h2>Experiencia</h2><p class="tarjeta__dato">' + icono("calendario") + esc(UI.textoDe(CONFIG.experiencia, t.experiencia)) + "</p></div>" +
       '<div><h2>Puede trabajar</h2><p class="tarjeta__dato">' + icono("reloj") + esc(UI.disponibilidadTexto(t)) + "</p></div>" +
       transporte +

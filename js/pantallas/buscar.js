@@ -1,7 +1,7 @@
 /*
   PANTALLA 3: BÚSQUEDA PARA EMPRESAS
   ----------------------------------
-  Filtros: oficio (botones en orden alfabético), zona, horario y transporte.
+  Filtros: oficio (botones en orden alfabético), departamento, distrito, horario y transporte.
   #buscar/cocina abre la búsqueda con el oficio "cocina" ya elegido.
   Los filtros se recuerdan mientras la pestaña esté abierta.
 */
@@ -10,7 +10,7 @@ var Pantallas = window.Pantallas || {};
 Pantallas.buscar = (function () {
   const esc = UI.esc;
   const CLAVE_FILTROS = "filtrosBusqueda";
-  const VACIOS = { habilidad: "", zona: "", disponibilidad: "", transporte: "", soloConfirmadas: false };
+  const VACIOS = { habilidad: "", departamento: "", distrito: "", disponibilidad: "", transporte: "", soloConfirmadas: false };
 
   function leerFiltros() {
     try {
@@ -38,6 +38,11 @@ Pantallas.buscar = (function () {
         })
         .join("")
     );
+  }
+
+  function opcionesDistrito(departamento, valor) {
+    if (!departamento) return '<option value="">Elige un departamento</option>';
+    return opcionesDe(Territorio.distritos(departamento), valor, "Todos");
   }
 
   function opcionesTransporte(valor) {
@@ -82,7 +87,8 @@ Pantallas.buscar = (function () {
       .filter(function (t) {
         const transporte = t.transporte || [];
         if (f.habilidad && (t.habilidades || []).indexOf(f.habilidad) === -1) return false;
-        if (f.zona && t.zona !== f.zona) return false;
+        if (f.departamento && t.departamento !== f.departamento) return false;
+        if (f.distrito && t.distrito !== f.distrito) return false;
         if (f.disponibilidad && (t.disponibilidad || []).indexOf(f.disponibilidad) === -1) return false;
         if (f.transporte === "propio") {
           const propio = transporte.some(function (id) {
@@ -124,7 +130,8 @@ Pantallas.buscar = (function () {
       "<summary>" + icono("filtro") + 'Más filtros <span class="filtros__cuenta" hidden></span></summary>' +
       '<div class="filtros__cuerpo">' +
       '<div class="filtros__campos">' +
-      select("zona", "Zona", opcionesDe(CONFIG.zonas, f.zona, "Todas")) +
+      select("departamento", "Departamento", opcionesDe(CONFIG.departamentos.map(function (d) { return d.nombre; }), f.departamento, "Todos")) +
+      select("distrito", "Distrito", opcionesDistrito(f.departamento, f.distrito)) +
       select("disponibilidad", "Horario", opcionesDe(CONFIG.disponibilidad, f.disponibilidad, "Todos")) +
       select("transporte", "Transporte", opcionesTransporte(f.transporte)) +
       "</div>" +
@@ -148,7 +155,7 @@ Pantallas.buscar = (function () {
 
     // En computadora los filtros se ven abiertos; en el celular, plegados
     // salvo que ya haya alguno elegido.
-    mas.open = window.matchMedia("(min-width: 1024px)").matches || !!(f.zona || f.disponibilidad || f.transporte || f.soloConfirmadas);
+    mas.open = window.matchMedia("(min-width: 1024px)").matches || !!(f.departamento || f.disponibilidad || f.transporte || f.soloConfirmadas);
 
     // El oficio elegido se desliza a la vista dentro de la fila de botones.
     const elegido = form.querySelector('input[name="habilidad"]:checked');
@@ -162,7 +169,8 @@ Pantallas.buscar = (function () {
       const h = form.querySelector('input[name="habilidad"]:checked');
       return {
         habilidad: h ? h.value : "",
-        zona: form.zona.value,
+        departamento: form.departamento.value,
+        distrito: form.departamento.value ? form.distrito.value : "",
         disponibilidad: form.disponibilidad.value,
         transporte: form.transporte.value,
         soloConfirmadas: form.soloConfirmadas.checked,
@@ -172,7 +180,7 @@ Pantallas.buscar = (function () {
     function actualizar() {
       const filtros = leer();
       sessionStorage.setItem(CLAVE_FILTROS, JSON.stringify(filtros));
-      const extra = [filtros.zona, filtros.disponibilidad, filtros.transporte, filtros.soloConfirmadas].filter(Boolean).length;
+      const extra = [filtros.departamento, filtros.distrito, filtros.disponibilidad, filtros.transporte, filtros.soloConfirmadas].filter(Boolean).length;
       contador.textContent = extra;
       contador.hidden = !extra;
       limpiar.hidden = !(filtros.habilidad || extra);
@@ -197,11 +205,23 @@ Pantallas.buscar = (function () {
       lista.classList.add("resultados__lista--cambio");
     }
 
-    form.addEventListener("change", actualizar);
+    // El distrito depende del departamento: al cambiar este, se rehace la lista.
+    function rehacerDistritos() {
+      form.distrito.innerHTML = opcionesDistrito(form.departamento.value, "");
+      form.distrito.disabled = !form.departamento.value;
+    }
+    form.distrito.disabled = !f.departamento;
+
+    form.addEventListener("change", function (e) {
+      if (e.target === form.departamento) rehacerDistritos();
+      actualizar();
+    });
 
     limpiar.addEventListener("click", function () {
       form.querySelector('input[name="habilidad"][value=""]').checked = true;
-      form.zona.value = form.disponibilidad.value = form.transporte.value = "";
+      form.departamento.value = "";
+      rehacerDistritos();
+      form.disponibilidad.value = form.transporte.value = "";
       form.soloConfirmadas.checked = false;
       form.querySelector(".filtros-oficio__fila").scrollLeft = 0;
       actualizar();

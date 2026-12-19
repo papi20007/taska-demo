@@ -14,9 +14,9 @@
 
 ### Recorrido para probarlo
 
-1. **Busco trabajo**: completa el registro de 10 pasos (incluye oficios y medio de transporte). Al final verás la tarjeta del perfil.
+1. **Busco trabajo**: completa el registro de 12 pasos (incluye departamento, distrito, rango de edad, oficios y medio de transporte). Al final verás la tarjeta del perfil.
 2. **Panel del equipo**: entra a la dirección `#panel` (por ejemplo `index.html#panel`), escribe el código del equipo (`codigoPanel` en `js/config.js`) y toca *Marcar como confirmada* en la persona nueva.
-3. **Busco personal**: filtra por oficio, zona, horario o transporte, encuentra a la persona y abre su perfil.
+3. **Busco personal**: filtra por oficio, departamento, distrito, horario o transporte, encuentra a la persona y abre su perfil.
 4. **Pedir contacto**: completa el formulario y verás la confirmación.
 5. Regresa al panel, abre la pestaña *Solicitudes* y cambia el estado.
 
@@ -35,13 +35,14 @@ lema: "Trabajo, conectado.",
 
 El nombre cambia en toda la página. Solo falta cambiar a mano la etiqueta `<title>` de `index.html`, que se ve un instante mientras carga la página.
 
-## Cómo cambiar oficios, zonas y transporte
+## Cómo cambiar oficios, lugares, edades y transporte
 
 Todo está en `js/config.js`:
 
 - `habilidades`: los 21 oficios y «Otro oficio». No van por categorías: en el registro y la búsqueda se muestran **en orden alfabético** (lo hace la página sola; no importa el orden en que los escribas). «Otro oficio» siempre queda al final. En el registro se ven como recuadros grandes con su `icono` arriba.
 - `transporte`: medios de transporte. Los que tienen `propio: true` cuentan para el filtro «Con transporte propio».
-- `zonas`, `experiencia`, `disponibilidad`: las demás listas.
+- `edades`, `experiencia`, `disponibilidad`: las demás listas.
+- Los 14 departamentos, 44 municipios y 262 distritos están en `js/territorio.js`. En el registro se elige el departamento y luego el distrito, agrupado por municipio; el municipio se guarda solo.
 
 Si agregas un oficio nuevo, ponle un `icono` que exista en `js/iconos.js` (o dibuja uno nuevo ahí). Si el nombre no existe, se usa el ícono de «Otro oficio».
 

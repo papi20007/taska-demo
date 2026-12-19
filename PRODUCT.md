@@ -8,8 +8,8 @@ web
 
 ## Users
 
-- **People who know a trade but have no CV** (cleaning, cooking, construction, electricity, childcare and elder care, gardening, security, delivery and more), in El Salvador. They mostly use the site on simple Android phones with little mobile data. They sign up in a 10-step registration and want to be found for work.
-- **People who hire**, both **businesses** (restaurants, offices, construction, warehouses) and **households** (domestic work: cleaning, cooking, childcare, elder care). They search by trade, zone, schedule or transport, open a profile and request contact.
+- **People who know a trade but have no CV** (cleaning, cooking, construction, electricity, childcare and elder care, gardening, security, delivery and more), in El Salvador. They mostly use the site on simple Android phones with little mobile data. They sign up in a 12-step registration (department, then district grouped by municipality, then age range) and want to be found for work.
+- **People who hire**, both **businesses** (restaurants, offices, construction, warehouses) and **households** (domestic work: cleaning, cooking, childcare, elder care). They search by trade, department, district, schedule or transport, open a profile and request contact.
 - **The taska team (admin)**, who call each worker's reference to confirm it and track contact requests (New → Contacted → Hired).
 
 ## Product Purpose
@@ -32,7 +32,7 @@ Profiles with a **confirmed reference**: the taska team calls the worker's previ
 ## Capabilities and Constraints
 
 - Static HTML/CSS/JS, no build step, no server. Data lives in the browser's localStorage; "Reiniciar demo" resets it.
-- Lists (trades, zones, transport, experience, availability) live in `js/config.js`. Trades show alphabetically with "Otro oficio" last.
+- Lists (trades, age ranges, transport, experience, availability) live in `js/config.js`; departments, municipalities and districts (2024 municipal reorganization) live in `js/territorio.js`. Trades show alphabetically with "Otro oficio" last.
 - Name and tagline set in `js/config.js` (`taska`, "Trabajo, conectado.").
 - The admin panel has **no password**: demo only, never use with real people's data.
 - Undecided / missing for the real version: server and database, secure admin access with audit log of who confirmed each reference, privacy policy and data deletion/export under Salvadoran law, phone verification (SMS/WhatsApp), reference-call script and log, notifications to workers, server-side photo storage.

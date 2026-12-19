@@ -48,9 +48,11 @@ Pantallas.panel = (function () {
       '<article class="fila">' +
       '<div class="fila__cabeza">' + UI.avatar(t, "chico") +
       "<div><h3>" + esc(t.nombre) + (t.ejemplo ? "" : ' <span class="etiqueta-nuevo">Nuevo</span>') + "</h3>" +
-      '<p class="nota">Se registró el ' + esc(UI.fecha(t.creado)) + " · " + esc(t.zona) + "</p></div></div>" +
+      '<p class="nota">Se registró el ' + esc(UI.fecha(t.creado)) + " · " + esc(Territorio.lugar(t)) + "</p></div></div>" +
       '<dl class="fila__datos">' +
       "<dt>Teléfono</dt><dd>" + esc(UI.telefono(t.telefono)) + "</dd>" +
+      "<dt>Lugar</dt><dd>" + esc([t.distrito, t.municipio, t.departamento].filter(Boolean).join(" · ") || t.zona || "Sin dato") + "</dd>" +
+      "<dt>Edad</dt><dd>" + esc(UI.textoDe(CONFIG.edades, t.edad) || "Sin dato") + "</dd>" +
       "<dt>Oficios</dt><dd>" + esc(UI.nombresHabilidades(t).join(", ")) + "</dd>" +
       "<dt>Transporte</dt><dd>" + esc(UI.transporteTexto(t) || "Sin dato") + "</dd>" +
       (r ? "<dt>Referencia</dt><dd>" + esc(r.nombre) + " · " + esc(UI.telefono(r.telefono)) + " · " + esc(r.relacion) + "</dd>" : "") +
