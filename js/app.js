@@ -8,6 +8,16 @@
   const app = document.getElementById("app");
   let primeraVez = true;
   let pasoAnterior = 0; // para saber si el registro va hacia adelante o hacia atrás
+  let turno = 0; // si la persona cambia de pantalla mientras se carga algo, se ignora lo viejo
+
+  // Estas pantallas necesitan los perfiles antes de mostrarse.
+  const NECESITAN_PERFILES = { buscar: true, perfil: true, solicitud: true };
+
+  // Pie de página según el modo (ver js/almacen.js)
+  if (Almacen.modo === "nube") {
+    document.querySelector(".aviso-demo").textContent = "Versión de prueba";
+    document.getElementById("reiniciar").hidden = true;
+  }
 
   // Poner el nombre de la plataforma en todos los lugares marcados con data-nombre
   document.querySelectorAll("[data-nombre]").forEach(function (el) {
@@ -63,9 +73,39 @@
   );
 
   function mostrarPantalla() {
+    const mio = ++turno;
     const partes = (location.hash.slice(1) || "inicio").split("/");
     const nombre = Pantallas[partes[0]] ? partes[0] : "inicio";
+    document.body.dataset.pantalla = nombre;
 
+    if (NECESITAN_PERFILES[nombre] && !Almacen.perfilesFrescos()) {
+      // Si tarda, se muestra "Cargando"; si es rápido, no parpadea nada.
+      const aviso = setTimeout(function () {
+        if (mio === turno) app.innerHTML = '<p class="cargando" role="status">Cargando perfiles…</p>';
+      }, 200);
+      Almacen.cargarPerfiles()
+        .then(function () {
+          clearTimeout(aviso);
+          if (mio === turno) pintar(nombre, partes);
+        })
+        .catch(function () {
+          clearTimeout(aviso);
+          if (mio === turno) errorDeCarga();
+        });
+      return;
+    }
+    pintar(nombre, partes);
+  }
+
+  function errorDeCarga() {
+    app.innerHTML =
+      '<div class="vacio vacio--pagina" role="alert"><h1>No pudimos cargar los perfiles</h1>' +
+      "<p>Revisa tu conexión a internet e intenta de nuevo.</p>" +
+      '<button type="button" class="boton boton--principal">Intentar de nuevo</button></div>';
+    app.querySelector("button").addEventListener("click", mostrarPantalla);
+  }
+
+  function pintar(nombre, partes) {
     document.body.dataset.pantalla = nombre;
     document.title = tituloDe(nombre) + CONFIG.nombre;
 
@@ -115,7 +155,7 @@
   }
 
   document.getElementById("reiniciar").addEventListener("click", function () {
-    if (!confirm("¿Reiniciar el demo? Se borrarán los registros y solicitudes nuevos, y volverán los datos de ejemplo.")) return;
+    if (!confirm("¿Reiniciar el demo? Se borrarán los registros y solicitudes nuevos de este navegador, y volverán los datos de ejemplo.")) return;
     Almacen.reiniciar();
     if (location.hash === "#inicio" || location.hash === "") mostrarPantalla();
     else location.hash = "#inicio";

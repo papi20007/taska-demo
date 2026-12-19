@@ -172,7 +172,7 @@ const UI = (function () {
       avatar(t, "mediano") +
       '<div class="tarjeta__nombre">' +
       "<h3>" + titulo + "</h3>" +
-      '<p class="tarjeta__dato">' + icono("ubicacion") + esc(t.zona) + "</p>" +
+      '<p class="tarjeta__dato">' + icono("ubicacion") + esc(Territorio.lugar(t)) + "</p>" +
       "</div></div>" +
       insignia(t) +
       '<ul class="chips" aria-label="Oficios">' + chips + "</ul>" +

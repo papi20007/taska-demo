@@ -105,16 +105,66 @@ Pantallas.registro = (function () {
       },
     },
     {
-      titulo: "¿En qué zona vives?",
-      ayuda: "Así te encuentran las empresas y hogares cercanos.",
+      titulo: "¿En qué departamento vives?",
+      ayuda: "Así te encuentran las empresas y hogares cercanos. En el siguiente paso eliges tu distrito.",
       campos: function (b) {
-        return opciones("radio", "zona", CONFIG.zonas, b.zona ? [b.zona] : []);
+        const nombres = CONFIG.departamentos.map(function (d) {
+          return d.nombre;
+        });
+        return opciones("radio", "departamento", nombres, b.departamento ? [b.departamento] : []);
       },
       leer: function (form, b) {
-        b.zona = marcados(form, "zona")[0] || "";
+        const elegido = marcados(form, "departamento")[0] || "";
+        // Si cambia el departamento, el distrito elegido antes ya no sirve.
+        if (elegido !== b.departamento) {
+          b.distrito = "";
+          b.municipio = "";
+        }
+        b.departamento = elegido;
       },
       validar: function (b) {
-        return b.zona ? "" : "Elige la zona donde vives. Si no aparece, elige «Otra zona».";
+        return Territorio.departamento(b.departamento) ? "" : "Elige el departamento donde vives.";
+      },
+    },
+    {
+      titulo: "¿En qué distrito vives?",
+      ayuda: function (b) {
+        return "Los distritos de " + b.departamento + ", ordenados por municipio. Tu distrito tiene el nombre que antes tenía tu municipio.";
+      },
+      campos: function (b) {
+        const d = Territorio.departamento(b.departamento);
+        if (!d) return "";
+        const elegidos = b.distrito ? [b.distrito] : [];
+        return d.municipios
+          .map(function (m) {
+            return (
+              '<fieldset class="grupo-lugar">' +
+              '<legend class="grupo-lugar__titulo">Municipio ' + esc(m.nombre) + "</legend>" +
+              opciones("radio", "distrito", m.distritos, elegidos) +
+              "</fieldset>"
+            );
+          })
+          .join("");
+      },
+      leer: function (form, b) {
+        b.distrito = marcados(form, "distrito")[0] || "";
+        b.municipio = Territorio.municipioDe(b.departamento, b.distrito);
+      },
+      validar: function (b) {
+        return b.distrito && Territorio.municipioDe(b.departamento, b.distrito) ? "" : "Elige el distrito donde vives. Si no lo ves, regresa y revisa el departamento.";
+      },
+    },
+    {
+      titulo: "¿Qué edad tienes?",
+      ayuda: "Elige tu rango de edad. Para registrarte necesitas tener 18 años o más.",
+      campos: function (b) {
+        return opciones("radio", "edad", CONFIG.edades, b.edad ? [b.edad] : [], "lista");
+      },
+      leer: function (form, b) {
+        b.edad = marcados(form, "edad")[0] || "";
+      },
+      validar: function (b) {
+        return UI.textoDe(CONFIG.edades, b.edad) ? "" : "Elige tu rango de edad para continuar.";
       },
     },
     {
@@ -246,24 +296,20 @@ Pantallas.registro = (function () {
     },
     {
       titulo: "Para terminar",
-      ayuda: "Marca las dos casillas para guardar tu perfil.",
+      ayuda: "Marca la casilla para guardar tu perfil.",
       campos: function (b) {
         return (
-          '<label class="casilla"><input type="checkbox" name="mayorEdad"' + (b.mayorEdad ? " checked" : "") + ">" +
-          '<span class="casilla__caja">' + icono("check") + "</span>" +
-          "<span>Tengo 18 años o más.</span></label>" +
           '<label class="casilla"><input type="checkbox" name="autoriza"' + (b.autoriza ? " checked" : "") + ">" +
           '<span class="casilla__caja">' + icono("check") + "</span>" +
-          "<span>Acepto que " + esc(CONFIG.nombre) + " guarde mis datos y muestre mi perfil a empresas y hogares que buscan personal. Mi número de teléfono no se muestra.</span></label>"
+          "<span>Acepto que " + esc(CONFIG.nombre) + " guarde mis datos y muestre mi perfil a empresas y hogares que buscan personal. Mi número de teléfono no se muestra.</span></label>" +
+          '<p class="nota">Tus datos solo los usa el equipo de ' + esc(CONFIG.nombre) + " para conectarte con trabajo. Si algún día quieres que borremos tu perfil, pídelo cuando te llamemos.</p>"
         );
       },
       leer: function (form, b) {
-        b.mayorEdad = form.mayorEdad.checked;
         b.autoriza = form.autoriza.checked;
       },
       validar: function (b) {
-        if (!b.mayorEdad) return "Para registrarte debes tener 18 años o más. Marca la primera casilla si es tu caso.";
-        if (!b.autoriza) return "Marca la segunda casilla para que podamos mostrar tu perfil a empresas y hogares.";
+        if (!b.autoriza) return "Marca la casilla para que podamos mostrar tu perfil a empresas y hogares.";
         return "";
       },
       boton: function () {
@@ -303,7 +349,7 @@ Pantallas.registro = (function () {
       '<div class="progreso" aria-hidden="true"><span style="width:' + Math.max(0, antes) + '%"></span></div>' +
       '<form class="registro__form" novalidate>' +
       "<h1>" + esc(paso.titulo) + "</h1>" +
-      '<p class="ayuda" id="ayuda">' + esc(paso.ayuda) + "</p>" +
+      '<p class="ayuda" id="ayuda">' + esc(typeof paso.ayuda === "function" ? paso.ayuda(b) : paso.ayuda) + "</p>" +
       '<div class="registro__campos">' + paso.campos(b) + "</div>" +
       '<p class="error" id="error" role="alert" hidden></p>' +
       '<div class="barra-accion"><button class="boton boton--principal boton--ancho" type="submit">' +
@@ -407,16 +453,23 @@ Pantallas.registro = (function () {
       if (n < TOTAL) {
         location.hash = "#registro/" + (n + 1);
       } else {
-        terminar(b, mostrarError);
+        terminar(b, mostrarError, boton);
       }
     });
   }
 
-  function terminar(b, mostrarError) {
-    const nuevo = Almacen.agregarTrabajador({
+  function terminar(b, mostrarError, boton) {
+    if (boton.disabled) return; // ya se está guardando
+    const textoBoton = boton.textContent;
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+    Almacen.agregarTrabajador({
       nombre: b.nombre,
       foto: b.foto || null,
-      zona: b.zona,
+      departamento: b.departamento,
+      municipio: b.municipio,
+      distrito: b.distrito,
+      edad: b.edad,
       habilidades: b.habilidades,
       otraHabilidad: b.otraHabilidad || "",
       experiencia: b.experiencia,
@@ -427,15 +480,25 @@ Pantallas.registro = (function () {
       mayorEdad: true,
       autoriza: true,
       ejemplo: false,
-    });
-    if (!nuevo) return mostrarError("No pudimos guardar tu perfil en este teléfono. Quita la foto e intenta de nuevo con «Guardar mi perfil».");
-    Almacen.borrarBorrador();
-    sessionStorage.setItem("ultimoRegistro", String(nuevo.id));
-    location.replace("#registro/listo");
+    })
+      .then(function (nuevo) {
+        Almacen.recordarUltimo(nuevo);
+        Almacen.borrarBorrador();
+        location.replace("#registro/listo");
+      })
+      .catch(function () {
+        boton.disabled = false;
+        boton.textContent = textoBoton;
+        mostrarError(
+          Almacen.modo === "nube"
+            ? "No pudimos guardar tu perfil. Revisa tu conexión a internet e intenta de nuevo con «Guardar mi perfil»."
+            : "No pudimos guardar tu perfil en este teléfono. Quita la foto e intenta de nuevo con «Guardar mi perfil»."
+        );
+      });
   }
 
   function mostrarListo(app) {
-    const t = Almacen.trabajador(sessionStorage.getItem("ultimoRegistro"));
+    const t = Almacen.ultimoRegistro();
     if (!t) {
       location.replace("#registro/1");
       return;
@@ -484,5 +547,6 @@ Pantallas.registro = (function () {
     lector.readAsDataURL(archivo);
   }
 
-  return { mostrar: mostrar };
+  // total: cuántos pasos tiene el registro (la portada lo usa en sus textos).
+  return { mostrar: mostrar, total: TOTAL };
 })();

@@ -11,25 +11,33 @@ const CONFIG = {
   // Frase corta que acompaña al nombre.
   lema: "Trabajo, conectado.",
 
-  // Código para entrar al panel del equipo (dirección #panel).
-  // Cámbialo antes de la prueba. OJO: cualquiera que mire el código de la página
-  // puede leerlo; no protege datos reales (ver README).
+  /*
+    BASE DE DATOS (Supabase). Ver SUPABASE.md para crearla.
+    - Con "url" y "clave" llenos: los registros y solicitudes de todas las
+      personas llegan a la misma base de datos, y el equipo entra al panel
+      con su correo y contraseña.
+    - Vacíos: la página funciona como demo; cada navegador guarda solo lo suyo.
+    "clave" es la clave PÚBLICA del proyecto ("publishable" o "anon").
+    NUNCA pongas aquí la clave secreta ("secret" o "service_role").
+  */
+  supabase: {
+    url: "https://dqaassgrteqjrlqucirl.supabase.co",
+    clave: "sb_publishable_aHYzfxLzwP9FiF2cqwbZCw_soBSySsl",
+  },
+
+  // Solo en modo demo (sin Supabase): código para entrar al panel (#panel).
+  // Cualquiera que mire el código de la página puede leerlo; no protege nada.
   codigoPanel: "taska2026",
 
-  // Zonas que puede elegir la persona trabajadora y que sirven de filtro.
-  zonas: [
-    "San Salvador",
-    "Soyapango",
-    "Mejicanos",
-    "Santa Tecla",
-    "Antiguo Cuscatlán",
-    "Apopa",
-    "Ilopango",
-    "Ciudad Delgado",
-    "San Marcos",
-    "Santa Ana",
-    "San Miguel",
-    "Otra zona",
+  // Los departamentos, municipios y distritos están en js/territorio.js.
+
+  // Rangos de edad. Para registrarse hay que tener 18 años o más.
+  edades: [
+    { id: "18a24", texto: "De 18 a 24 años" },
+    { id: "25a34", texto: "De 25 a 34 años" },
+    { id: "35a44", texto: "De 35 a 44 años" },
+    { id: "45a54", texto: "De 45 a 54 años" },
+    { id: "55mas", texto: "55 años o más" },
   ],
 
   /*

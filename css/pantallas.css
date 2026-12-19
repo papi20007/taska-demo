@@ -13,7 +13,7 @@
   position: relative;
   display: grid;
   gap: 40px;
-  padding: 20px 0 32px;
+  padding: 12px 0 32px;
 }
 
 /* Luz turquesa que respira detrás del título. Solo transform y opacidad. */
@@ -21,7 +21,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  top: -140px;
+  top: -200px;
   left: 50%;
   width: 640px;
   height: 520px;
@@ -45,39 +45,42 @@
   min-width: 0;
 }
 
+/* El logo en grande: lo primero que se ve en la portada */
 .hero__marca {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
+  margin-bottom: 6px;
 }
 
 .logo--hero {
-  width: 52px;
-  height: 52px;
-  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.45));
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 14px 24px rgb(0 0 0 / 0.5));
 }
 
 .hero__nombre {
   margin: 0;
   font-family: var(--letra-titulo);
-  font-size: 1.6rem;
+  font-size: clamp(2.9rem, 13vw, 3.6rem);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
   color: #fff;
 }
 
 .hero__lema {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   color: var(--color-principal);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 1.02rem;
+  letter-spacing: -0.005em;
 }
 
 .hero__titulo {
   margin: 0;
   max-width: 13ch;
-  font-size: clamp(2.6rem, 12.5vw, 5.4rem);
+  font-size: clamp(2.3rem, 10.5vw, 5rem);
   font-weight: 600;
   line-height: 1.02;
   letter-spacing: -0.032em;
@@ -121,12 +124,6 @@
   font-weight: 600;
 }
 
-/* En el celular el encabezado ya muestra el logo: no se repite en la portada */
-@media (max-width: 1023px) {
-  .hero__marca {
-    display: none;
-  }
-}
 
 /* Las dos opciones, como tarjetas de vidrio */
 .elecciones {
@@ -376,32 +373,56 @@ main.entrada > .hero--entrada {
   --desenfoque: 0px; /* sin desenfoque: en celulares económicos cuesta dibujarlo */
 }
 
-.hero--entrada .hero__texto > :nth-child(2) { animation-delay: 90ms; }
-.hero--entrada .hero__texto > :nth-child(3) { animation-delay: 160ms; }
-.hero--entrada .hero__texto > :nth-child(4) { animation-delay: 220ms; }
-.hero--entrada .hero__texto > :nth-child(5) { animation-delay: 270ms; }
+/*
+  Orden de entrada: primero el logo se arma bloque por bloque, luego aparece
+  el nombre y después el resto. Las pausas no son iguales a propósito:
+  se sienten más naturales que un ritmo de metrónomo.
+*/
+.hero--entrada .hero__marca {
+  animation: none;
+}
+.hero--entrada .hero__texto > :nth-child(2) { animation-delay: 300ms; }
+.hero--entrada .hero__texto > :nth-child(3) { animation-delay: 360ms; }
+.hero--entrada .hero__texto > :nth-child(4) { animation-delay: 410ms; }
+.hero--entrada .hero__texto > :nth-child(5) { animation-delay: 450ms; }
 .hero--entrada .hero__escena {
   animation-duration: 900ms;
-  animation-delay: 240ms;
+  animation-delay: 420ms;
   --dy: 34px;
   --escala: 0.96;
 }
 
-/* Los bloques del logo se arman uno por uno */
-.hero--entrada .logo--hero .logo__b {
-  animation: bloque 520ms var(--ease-out) backwards;
+/* Cuando la pila llega después (datos del servidor), entra sola con un fundido */
+.hero__escena--tarde {
+  animation: entrar 700ms var(--ease-out) backwards;
+  --dy: 24px;
+  --escala: 0.97;
+  --desenfoque: 0px;
 }
 
-.hero--entrada .logo--hero .logo__b1 { animation-delay: 120ms; }
-.hero--entrada .logo--hero .logo__b2 { animation-delay: 180ms; }
-.hero--entrada .logo--hero .logo__b3 { animation-delay: 230ms; }
-.hero--entrada .logo--hero .logo__b4 { animation-delay: 270ms; }
-.hero--entrada .logo--hero .logo__b5 { animation-delay: 310ms; }
+/* Los bloques del logo se arman uno por uno, desde arriba */
+.hero--entrada .logo--hero .logo__b {
+  animation: bloque 560ms var(--ease-out) backwards;
+}
+
+.hero--entrada .logo--hero .logo__b1 { animation-delay: 0ms; }
+.hero--entrada .logo--hero .logo__b2 { animation-delay: 60ms; }
+.hero--entrada .logo--hero .logo__b3 { animation-delay: 100ms; }
+.hero--entrada .logo--hero .logo__b4 { animation-delay: 130ms; }
+.hero--entrada .logo--hero .logo__b5 { animation-delay: 170ms; }
+
+/* El nombre y el lema llegan justo cuando el logo termina de armarse */
+.hero--entrada .hero__firma {
+  animation: entrar 600ms var(--ease-out) 160ms backwards;
+  --dx: -10px;
+  --dy: 0px;
+  --desenfoque: 0px;
+}
 
 @keyframes bloque {
   from {
     opacity: 0;
-    transform: translateY(-10px) scale(0.6);
+    transform: translateY(-14px) scale(0.7);
   }
 }
 
@@ -424,10 +445,27 @@ main.entrada > .hero--entrada {
   }
 }
 
-/* Movimiento reducido: sin luz que respira */
+/* Movimiento reducido: sin luz que respira; la portada solo aparece con un fundido */
 @media (prefers-reduced-motion: reduce) {
   .hero::before {
     animation: none;
+  }
+  .hero--entrada .hero__texto > *,
+  .hero--entrada .hero__firma,
+  .hero--entrada .hero__escena,
+  .hero__escena--tarde {
+    --dx: 0px;
+    --dy: 0px;
+    --escala: 1;
+  }
+  .hero--entrada .logo--hero .logo__b {
+    animation-name: aparecer;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
   }
 }
 
@@ -447,7 +485,20 @@ main.entrada > .hero--entrada {
     left: 30%;
   }
   .hero__titulo {
-    font-size: clamp(3.8rem, 6vw, 5.6rem);
+    font-size: clamp(3.4rem, 5.4vw, 5rem);
+  }
+  .hero__marca {
+    gap: 22px;
+  }
+  .logo--hero {
+    width: 108px;
+    height: 108px;
+  }
+  .hero__nombre {
+    font-size: 4.4rem;
+  }
+  .hero__lema {
+    font-size: 1.15rem;
   }
   .elecciones {
     grid-template-columns: 1fr 1fr;
@@ -593,6 +644,29 @@ main.entrada > .hero--entrada {
 
 .campo--otra {
   margin-top: 4px;
+}
+
+/* Distritos agrupados por municipio */
+.grupo-lugar {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grupo-lugar + .grupo-lugar {
+  margin-top: 22px;
+}
+
+.grupo-lugar__titulo {
+  display: block;
+  margin-bottom: 10px;
+  padding: 0;
+  color: var(--color-texto-suave);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* Foto opcional */
@@ -965,6 +1039,15 @@ main.entrada > .hero--entrada {
   margin-bottom: 20px;
 }
 
+/* Mientras llegan los datos del servidor */
+.cargando {
+  margin: 64px 0;
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  text-align: center;
+  animation: fundir 300ms var(--ease-out) 100ms backwards;
+}
+
 @media (min-width: 480px) {
   .filtros__campos {
     grid-template-columns: 1fr 1fr;
@@ -1208,6 +1291,25 @@ main.entrada > .hero--entrada {
   box-shadow: inset 0 0 0 1px rgb(255 212 138 / 0.25);
   color: var(--color-aviso);
   font-weight: 600;
+}
+
+/* Quién entró, y los botones Actualizar y Salir */
+.panel__sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+  color: var(--color-texto-suave);
+}
+
+.panel__sesion strong {
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.panel #error-panel {
+  margin-top: 12px;
 }
 
 .panel__contenido h2 {

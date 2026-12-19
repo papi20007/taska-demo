@@ -110,6 +110,47 @@
   }
 }
 
+/*
+  En la portada el logo grande está en la página, así que el encabezado
+  flota encima (no ocupa espacio) y su logo chico se esconde. Aparece
+  cuando el logo grande sale de la pantalla (ver js/pantallas/inicio.js).
+*/
+body[data-pantalla="inicio"] .encabezado {
+  position: fixed;
+  left: 0;
+  right: 0;
+}
+
+body[data-pantalla="inicio"] main {
+  padding-top: calc(env(safe-area-inset-top) + 20px);
+}
+
+body[data-pantalla="inicio"] .marca {
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+
+body[data-pantalla="inicio"] .encabezado--marca .marca {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 240ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-pantalla="inicio"] .marca {
+    transform: none;
+  }
+}
+
 /* En la portada no hay menú: las dos opciones ya están en grande abajo. */
 body[data-pantalla="inicio"] .menu {
   display: none;
