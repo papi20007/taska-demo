@@ -1,0 +1,1299 @@
+/*
+  PANTALLAS
+  ---------
+  Estilos propios de cada pantalla, en el orden del recorrido.
+*/
+
+/* =========================================================
+   1. INICIO
+   ========================================================= */
+
+/* ---------- 1.1 Portada ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  gap: 40px;
+  padding: 20px 0 32px;
+}
+
+/* Luz turquesa que respira detrás del título. Solo transform y opacidad. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -140px;
+  left: 50%;
+  width: 640px;
+  height: 520px;
+  margin-left: -320px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(34 211 197 / 0.28), rgb(61 123 255 / 0.12) 55%, transparent);
+  pointer-events: none;
+  animation: respirar 9s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes respirar {
+  to {
+    transform: translate(40px, 30px) scale(1.12);
+    opacity: 0.75;
+  }
+}
+
+.hero__texto {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.hero__marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo--hero {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.45));
+}
+
+.hero__nombre {
+  margin: 0;
+  font-family: var(--letra-titulo);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #fff;
+}
+
+.hero__lema {
+  margin: 4px 0 0;
+  color: var(--color-principal);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.hero__titulo {
+  margin: 0;
+  max-width: 13ch;
+  font-size: clamp(2.6rem, 12.5vw, 5.4rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  overflow-wrap: anywhere;
+}
+
+/* La palabra clave, en turquesa sólido: el mismo color de la insignia "Referencia confirmada" */
+.resalte {
+  color: var(--color-confirmado);
+}
+
+.hero__bajada {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: 1.1rem;
+}
+
+/* Cómo se confirma una referencia: una línea, con el check de la insignia */
+.hero__como {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 46ch;
+  margin: -6px 0 0;
+  color: var(--color-texto-suave);
+  font-size: 0.97rem;
+  line-height: 1.45;
+}
+
+.hero__como .icono {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: var(--color-confirmado);
+}
+
+.hero__como strong {
+  color: var(--color-confirmado);
+  font-weight: 600;
+}
+
+/* En el celular el encabezado ya muestra el logo: no se repite en la portada */
+@media (max-width: 1023px) {
+  .hero__marca {
+    display: none;
+  }
+}
+
+/* Las dos opciones, como tarjetas de vidrio */
+.elecciones {
+  display: grid;
+  gap: 12px;
+}
+
+.eleccion {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  min-height: 84px;
+  padding: 16px 18px 16px 16px;
+  border-radius: var(--radio-grande);
+  background:
+    linear-gradient(140deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.025) 70%),
+    rgb(12 26 46 / 0.6);
+  box-shadow:
+    inset 0 0 0 1px var(--color-borde),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    var(--sombra);
+  color: var(--color-texto);
+  text-decoration: none;
+  overflow: hidden;
+  transition:
+    transform var(--rapido) var(--ease-out),
+    box-shadow var(--medio) var(--ease-out),
+    background-color var(--medio) var(--ease-out);
+}
+
+.eleccion:active {
+  transform: scale(0.97);
+}
+
+.eleccion__icono {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: var(--color-principal-suave);
+  box-shadow: inset 0 0 0 1px rgb(34 211 197 / 0.3);
+  color: var(--color-principal);
+}
+
+.eleccion--personal .eleccion__icono {
+  background: var(--color-azul-suave);
+  box-shadow: inset 0 0 0 1px rgb(61 123 255 / 0.35);
+  color: var(--color-azul-claro);
+}
+
+.eleccion__icono .icono {
+  width: 24px;
+  height: 24px;
+}
+
+.eleccion__titulo {
+  font-family: var(--letra-titulo);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: var(--tracking-titulo);
+  line-height: 1.15;
+  color: #fff;
+}
+
+.eleccion__texto {
+  grid-column: 2;
+  color: var(--color-texto-suave);
+  font-size: 0.97rem;
+  line-height: 1.35;
+}
+
+.eleccion__flecha {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-vidrio-fuerte);
+  color: var(--color-texto);
+  transition: transform var(--medio) var(--ease-out), background-color var(--medio) var(--ease-out), color var(--medio) var(--ease-out);
+}
+
+.eleccion__flecha .icono {
+  width: 18px;
+  height: 18px;
+}
+
+/* Las dos flechas van encendidas, cada una con el color de su opción */
+.eleccion--trabajo .eleccion__flecha {
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  box-shadow: var(--brillo-principal);
+}
+
+.eleccion--personal .eleccion__flecha {
+  background: var(--color-azul);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.7);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .eleccion:hover {
+    box-shadow:
+      inset 0 0 0 1px rgb(34 211 197 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      var(--sombra-alta);
+  }
+  .eleccion--personal:hover {
+    box-shadow:
+      inset 0 0 0 1px rgb(91 140 255 / 0.55),
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      var(--sombra-alta);
+  }
+  .eleccion:hover .eleccion__flecha {
+    transform: translateX(4px);
+  }
+}
+
+/*
+  Escena: una pila de perfiles de ejemplo.
+  La de adelante se va cada pocos segundos y pasa al fondo de la pila;
+  las de atrás avanzan un lugar (ver "pasarTarjetas" en js/pantallas/inicio.js).
+*/
+.hero__escena {
+  position: relative;
+  padding: 8px 46px 60px 4px;
+  perspective: 1000px;
+}
+
+.hero__tarjeta {
+  --rx: 0deg;
+  --ry: 0deg;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+}
+
+/* Todas las tarjetas ocupan la misma celda, una encima de otra */
+.pila {
+  display: grid;
+}
+
+.pila > .tarjeta {
+  grid-area: 1 / 1;
+  align-self: start;
+  /* Fondo sólido: así no se transparentan las tarjetas de atrás */
+  background:
+    linear-gradient(160deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02) 60%),
+    #0e1d33;
+  box-shadow:
+    0 40px 80px -30px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(34 211 197 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transform-origin: 50% 100%;
+  transition:
+    transform 700ms var(--ease-out),
+    opacity 500ms var(--ease-out),
+    filter 500ms var(--ease-out);
+  will-change: transform;
+}
+
+/* Lugar en la pila: 0 es la de adelante */
+.pila > [data-lugar="0"] {
+  z-index: 4;
+  transform: rotate(-2deg);
+}
+
+.pila > [data-lugar="1"] {
+  z-index: 3;
+  transform: translate(22px, 24px) rotate(3deg) scale(0.94);
+  opacity: 0.92;
+  filter: brightness(0.8);
+}
+
+.pila > [data-lugar="2"] {
+  z-index: 2;
+  transform: translate(42px, 48px) rotate(7deg) scale(0.88);
+  opacity: 0.7;
+  filter: brightness(0.62);
+}
+
+/* Las demás esperan escondidas detrás de la tercera */
+.pila > [data-lugar="3"] {
+  z-index: 1;
+  transform: translate(42px, 48px) rotate(7deg) scale(0.88);
+  opacity: 0;
+}
+
+/* La que se va: sale hacia arriba a la izquierda y se desvanece */
+.pila > [data-lugar="sale"] {
+  z-index: 5;
+  transform: translate(-90px, -28px) rotate(-14deg) scale(0.96);
+  opacity: 0;
+  /* Un desenfoque corto al salir: así su texto no se mezcla con el de la nueva */
+  filter: blur(6px);
+  transition:
+    transform 550ms var(--ease-out),
+    opacity 260ms var(--ease-out),
+    filter 260ms var(--ease-out);
+}
+
+/* Las de atrás se ven como hojas en blanco: su texto no se transparenta.
+   El contenido aparece cuando la tarjeta llega adelante. */
+.pila > .tarjeta > * {
+  transition: opacity 300ms var(--ease-out);
+}
+
+.pila > .tarjeta:not([data-lugar="0"]) > * {
+  opacity: 0;
+}
+
+/* Etiqueta sobre la pila: deja claro que es un ejemplo y no se puede tocar */
+.hero__ejemplo {
+  margin: 0 0 14px;
+  color: var(--color-texto-tenue);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Al volver al fondo, la tarjeta salta sin animación */
+.pila > .sin-transicion {
+  transition: none;
+}
+
+.hero__capa {
+  position: relative;
+  max-width: 380px;
+  margin: 0 auto;
+  transform-style: preserve-3d;
+}
+
+/* Entrada de la portada (solo la primera vez en la sesión) */
+main.entrada > .hero--entrada {
+  animation: none;
+}
+
+.hero--entrada .hero__texto > *,
+.hero--entrada .hero__escena {
+  animation: entrar 700ms var(--ease-out) backwards;
+  --dy: 18px;
+  --desenfoque: 0px; /* sin desenfoque: en celulares económicos cuesta dibujarlo */
+}
+
+.hero--entrada .hero__texto > :nth-child(2) { animation-delay: 90ms; }
+.hero--entrada .hero__texto > :nth-child(3) { animation-delay: 160ms; }
+.hero--entrada .hero__texto > :nth-child(4) { animation-delay: 220ms; }
+.hero--entrada .hero__texto > :nth-child(5) { animation-delay: 270ms; }
+.hero--entrada .hero__escena {
+  animation-duration: 900ms;
+  animation-delay: 240ms;
+  --dy: 34px;
+  --escala: 0.96;
+}
+
+/* Los bloques del logo se arman uno por uno */
+.hero--entrada .logo--hero .logo__b {
+  animation: bloque 520ms var(--ease-out) backwards;
+}
+
+.hero--entrada .logo--hero .logo__b1 { animation-delay: 120ms; }
+.hero--entrada .logo--hero .logo__b2 { animation-delay: 180ms; }
+.hero--entrada .logo--hero .logo__b3 { animation-delay: 230ms; }
+.hero--entrada .logo--hero .logo__b4 { animation-delay: 270ms; }
+.hero--entrada .logo--hero .logo__b5 { animation-delay: 310ms; }
+
+@keyframes bloque {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.6);
+  }
+}
+
+/* Al bajar, la escena sube un poco más lento que la página (efecto de profundidad).
+   Solo en navegadores que lo permiten; en los demás, queda quieta. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .hero__capa {
+      animation: profundidad linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+  }
+}
+
+@keyframes profundidad {
+  to {
+    transform: translateY(70px);
+    opacity: 0.4;
+  }
+}
+
+/* Movimiento reducido: sin luz que respira */
+@media (prefers-reduced-motion: reduce) {
+  .hero::before {
+    animation: none;
+  }
+}
+
+/* ---------- Portada en computadora ---------- */
+@media (min-width: 1024px) {
+  .hero__capa {
+    max-width: 420px;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: 56px;
+    min-height: calc(100svh - 64px);
+    padding: 24px 0 48px;
+  }
+  .hero::before {
+    left: 30%;
+  }
+  .hero__titulo {
+    font-size: clamp(3.8rem, 6vw, 5.6rem);
+  }
+  .elecciones {
+    grid-template-columns: 1fr 1fr;
+    max-width: 640px;
+  }
+  .eleccion {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    row-gap: 4px;
+    align-items: start;
+    min-height: 168px;
+    padding: 20px;
+  }
+  .eleccion__icono {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+  }
+  .eleccion__titulo,
+  .eleccion__texto {
+    grid-column: 1 / -1;
+  }
+  .eleccion__flecha {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+  .hero__escena {
+    padding: 40px 40px 60px;
+  }
+}
+
+/* ---------- 1.2 Cómo funciona ---------- */
+.como {
+  margin-top: 56px;
+  padding: 26px 20px;
+  border-radius: var(--radio-grande);
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.como h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.5rem, 6vw, 2rem);
+}
+
+.pasos {
+  display: grid;
+  gap: 22px;
+  margin: 0 0 26px;
+  padding: 0;
+  list-style: none;
+}
+
+.paso {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.paso__numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  font-family: var(--letra-titulo);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.paso h3 {
+  margin: 6px 0 4px;
+  font-size: 1.12rem;
+}
+
+.paso p {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.paso .insignia {
+  margin-top: 2px;
+}
+
+.como__accion {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .pasos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .paso {
+    flex-direction: column;
+  }
+  .como {
+    padding: 36px 32px;
+  }
+  .como__accion {
+    width: auto;
+  }
+}
+
+/* =========================================================
+   2. REGISTRO
+   ========================================================= */
+.registro {
+  max-width: 600px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.registro__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.registro__paso {
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.registro__form h1 {
+  font-size: clamp(1.85rem, 7.6vw, 2.6rem);
+  margin-bottom: 10px;
+}
+
+.registro__campos {
+  margin-top: 22px;
+}
+
+.registro__campos .campo:last-child {
+  margin-bottom: 0;
+}
+
+.campo--otra {
+  margin-top: 4px;
+}
+
+/* Foto opcional */
+.foto {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+
+.foto__vista {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  border: 2px dashed var(--color-borde-fuerte);
+  border-radius: 30%;
+  background: var(--color-vidrio);
+  overflow: hidden;
+}
+
+.foto__vista img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.foto__vacia {
+  width: 64px;
+  height: 64px;
+  color: var(--color-borde-fuerte);
+}
+
+.foto__boton {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+}
+
+.foto__boton:focus-within {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 3px;
+}
+
+/* Pantalla final: un check que se dibuja */
+.listo__marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 12px;
+  color: var(--color-confirmado);
+  font-weight: 700;
+}
+
+.listo__check {
+  width: 34px;
+  height: 34px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.listo__check circle {
+  stroke-dasharray: 63;
+  animation: dibujar 520ms var(--ease-out) backwards;
+}
+
+.listo__check path {
+  stroke-dasharray: 16;
+  animation: dibujar 320ms var(--ease-out) 300ms backwards;
+}
+
+@keyframes dibujar {
+  from {
+    stroke-dashoffset: var(--largo, 63);
+  }
+}
+
+.listo__check path {
+  --largo: 16;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listo__check circle,
+  .listo__check path {
+    animation: none;
+  }
+}
+
+.registro--listo h1,
+.solicitud--lista h1 {
+  font-size: clamp(1.7rem, 6.6vw, 2.4rem);
+}
+
+.registro--listo .tarjeta {
+  margin: 22px 0;
+}
+
+.siguiente {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: var(--radio-grande);
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.siguiente h2 {
+  font-size: 1.15rem;
+}
+
+.siguiente ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.siguiente li + li {
+  margin-top: 6px;
+}
+
+/* =========================================================
+   3. BÚSQUEDA
+   ========================================================= */
+.busqueda {
+  padding-top: 20px;
+}
+
+.busqueda__titulo h1 {
+  margin-bottom: 6px;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 18px 0 20px;
+}
+
+/* Oficios: fila de botones que se desliza de lado en el celular */
+.filtros-oficio {
+  min-width: 0; /* sin esto, el fieldset se estira y ensancha toda la página */
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filtros__leyenda {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--color-texto-suave);
+}
+
+.filtros-oficio__fila {
+  display: flex;
+  gap: 8px;
+  margin: 0 -16px;
+  padding: 2px 16px 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  /* Los bordes se desvanecen para indicar que hay más oficios a los lados */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+}
+
+.filtros-oficio__fila::-webkit-scrollbar {
+  display: none;
+}
+
+.filtro-oficio {
+  position: relative;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.filtro-oficio input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.filtro-oficio span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 16px 0 14px;
+  border-radius: 999px;
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+  font-weight: 600;
+  font-size: 0.97rem;
+  white-space: nowrap;
+  transition:
+    background-color var(--rapido) var(--ease-out),
+    box-shadow var(--rapido) var(--ease-out),
+    color var(--rapido) var(--ease-out),
+    transform var(--rapido) var(--ease-out);
+}
+
+.filtro-oficio .icono {
+  width: 18px;
+  height: 18px;
+  color: var(--color-principal);
+  transition: color var(--rapido) var(--ease-out);
+}
+
+.filtro-oficio:active span {
+  transform: scale(0.96);
+}
+
+.filtro-oficio input:checked + span {
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.7);
+}
+
+.filtro-oficio input:checked + span .icono {
+  color: var(--color-sobre-principal);
+}
+
+.filtro-oficio input:focus-visible + span {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filtro-oficio:hover input:not(:checked) + span {
+    background: var(--color-vidrio-fuerte);
+  }
+}
+
+/* "Más filtros": plegado en el celular, abierto en computadora */
+.filtros__mas {
+  border-radius: var(--radio);
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.filtros__mas summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+
+.filtros__mas summary::-webkit-details-marker {
+  display: none;
+}
+
+.filtros__mas summary .icono {
+  width: 20px;
+  height: 20px;
+}
+
+.filtros__mas summary::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform var(--medio) var(--ease-out);
+}
+
+.filtros__mas[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.filtros__cuenta {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.filtros__cuerpo {
+  display: grid;
+  gap: 14px;
+  padding: 4px 16px 16px;
+}
+
+.filtros__campos {
+  display: grid;
+  gap: 12px;
+}
+
+.campo--filtro {
+  margin: 0;
+}
+
+.filtros .campo__etiqueta {
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.filtros .campo__control {
+  min-height: 50px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.resultados__cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 8px;
+}
+
+.resultados__cuenta {
+  margin: 0;
+  font-family: var(--letra-titulo);
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+
+.resultados__lista {
+  display: grid;
+  gap: 14px;
+}
+
+/* Al filtrar, la lista cambia con un fundido corto (sin desplazamiento) */
+@keyframes fundir {
+  from {
+    opacity: 0;
+  }
+}
+
+.resultados__lista--cambio {
+  animation: fundir 180ms var(--ease-out);
+}
+
+.vacio {
+  grid-column: 1 / -1;
+  padding: 40px 20px;
+  border: 1px dashed var(--color-borde-fuerte);
+  border-radius: var(--radio-grande);
+  background: var(--color-vidrio);
+  text-align: center;
+}
+
+.vacio p {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.vacio--pagina {
+  max-width: 520px;
+  margin: 40px auto 0;
+}
+
+.vacio--pagina p {
+  margin-bottom: 20px;
+}
+
+@media (min-width: 480px) {
+  .filtros__campos {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 640px) {
+  .resultados__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .busqueda {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 8px 40px;
+    padding-top: 40px;
+  }
+  .busqueda__titulo {
+    grid-column: 1 / -1;
+  }
+  /* La columna de filtros se queda fija y, si es más alta que la pantalla, se desliza sola */
+  .filtros {
+    position: sticky;
+    top: 86px;
+    align-self: start;
+    max-height: calc(100dvh - 104px);
+    margin: 0;
+    padding: 2px 8px 16px 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  }
+  .filtros-oficio__fila {
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .filtro-oficio span {
+    min-height: 40px;
+    padding: 0 12px 0 10px;
+    font-size: 0.92rem;
+  }
+  .filtros__campos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   4. PERFIL
+   ========================================================= */
+.perfil,
+.solicitud {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-top: 8px;
+}
+
+.perfil__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 12px 0 22px;
+}
+
+.perfil__cabeza > div {
+  min-width: 0;
+}
+
+.perfil__cabeza h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.7rem, 7vw, 2.8rem);
+  overflow-wrap: anywhere;
+}
+
+.confianza {
+  padding: 18px;
+  border-radius: var(--radio-grande);
+}
+
+.confianza p {
+  margin: 10px 0 0;
+}
+
+.confianza--si {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgb(34 211 197 / 0.18), transparent 60%),
+    var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px rgb(94 234 212 / 0.28);
+}
+
+.confianza--no {
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.confianza--no p {
+  margin: 0;
+  color: var(--color-texto-suave);
+}
+
+.perfil__bloque {
+  margin-top: 30px;
+}
+
+.perfil__bloque h2 {
+  font-size: 1.2rem;
+}
+
+.habilidades {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habilidad {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: var(--radio);
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+  font-weight: 700;
+}
+
+.habilidad .icono {
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  padding: 7px;
+  border-radius: 11px;
+  background: rgb(34 211 197 / 0.12);
+  color: var(--color-principal);
+}
+
+.perfil__datos {
+  display: grid;
+  gap: 20px;
+}
+
+.perfil__datos h2 {
+  margin-bottom: 6px;
+  font-size: 1.02rem;
+}
+
+.perfil__datos .tarjeta__dato {
+  color: var(--color-texto);
+  font-size: 1rem;
+}
+
+@media (min-width: 520px) {
+  .habilidades {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 640px) {
+  .perfil__datos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .perfil__cabeza {
+    margin-top: 20px;
+  }
+}
+
+/* =========================================================
+   5. SOLICITUD DE CONTACTO
+   ========================================================= */
+.solicitud {
+  max-width: 600px;
+}
+
+.solicitud__para {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 18px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 999px;
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.formulario {
+  margin-top: 22px;
+}
+
+.resumen {
+  padding: 18px 20px;
+  border-radius: var(--radio-grande);
+  background: var(--color-vidrio);
+  box-shadow: inset 0 0 0 1px var(--color-borde);
+}
+
+.resumen dl,
+.fila__datos {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.resumen dt,
+.fila__datos dt {
+  color: var(--color-texto-suave);
+  font-size: 0.94rem;
+}
+
+.resumen dd,
+.fila__datos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   6. PANEL DEL ADMINISTRADOR
+   ========================================================= */
+.panel {
+  max-width: 980px;
+  margin: 0 auto;
+  padding-top: 20px;
+}
+
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--color-aviso-suave);
+  box-shadow: inset 0 0 0 1px rgb(255 212 138 / 0.25);
+  color: var(--color-aviso);
+  font-weight: 600;
+}
+
+.panel__contenido h2 {
+  margin: 30px 0 12px;
+}
+
+.panel__contenido h2:first-child {
+  margin-top: 0;
+}
+
+.panel__lista {
+  display: grid;
+  gap: 12px;
+}
+
+.fila {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 18px;
+  border-radius: var(--radio-grande);
+  background: rgb(12 26 46 / 0.85);
+  box-shadow: var(--sombra), inset 0 0 0 1px var(--color-borde);
+  transition: box-shadow var(--medio) var(--ease-out);
+}
+
+/* Franja de color a la izquierda según el estado de la solicitud */
+.fila--nueva {
+  box-shadow: var(--sombra), inset 4px 0 0 var(--color-principal), inset 0 0 0 1px var(--color-borde);
+}
+
+.fila--contactado {
+  box-shadow: var(--sombra), inset 4px 0 0 var(--color-aviso), inset 0 0 0 1px var(--color-borde);
+}
+
+.fila--contratado {
+  box-shadow: var(--sombra), inset 4px 0 0 var(--color-azul), inset 0 0 0 1px var(--color-borde);
+}
+
+.fila__cabeza {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.fila__cabeza > div {
+  min-width: 0;
+}
+
+.fila__cabeza h3 {
+  margin: 0 0 2px;
+  font-size: 1.12rem;
+  overflow-wrap: anywhere;
+}
+
+.fila__accion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.fila__accion .boton {
+  width: 100%;
+  min-height: 50px;
+  font-size: 1rem;
+}
+
+.etiqueta-nuevo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  font-family: var(--letra);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  vertical-align: 0.2em;
+}
+
+@media (min-width: 768px) {
+  .panel__lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fila__accion .boton {
+    width: auto;
+  }
+}

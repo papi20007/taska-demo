@@ -1,0 +1,332 @@
+/*
+  BASE
+  ----
+  COLORES: cambia estos valores y cambian en toda la página.
+  Paleta oscura: azul marino de fondo, turquesa para las acciones
+  principales y azul eléctrico como segundo color.
+  Si cambias el turquesa, revisa que el texto oscuro encima se siga
+  leyendo bien (contraste de 4.5 a 1 o más).
+*/
+:root {
+  color-scheme: dark;
+
+  --color-fondo: #08111f;            /* azul marino profundo */
+  --color-fondo-2: #0c1a2e;          /* un tono más claro */
+  --color-superficie: #0f2036;       /* tarjetas sólidas */
+  --color-vidrio: rgb(255 255 255 / 0.045);   /* tarjetas "de vidrio" */
+  --color-vidrio-fuerte: rgb(255 255 255 / 0.08);
+  --color-borde: rgb(255 255 255 / 0.1);
+  --color-borde-fuerte: rgb(255 255 255 / 0.24);
+  --color-texto: #eaf2f7;
+  --color-texto-suave: #a3b5c6;
+  --color-texto-tenue: #7d91a6;
+
+  --color-principal: #22d3c5;        /* turquesa: botones principales */
+  --color-principal-claro: #4fe6da;  /* al pasar el mouse */
+  --color-sobre-principal: #032421;  /* texto encima del turquesa */
+  --color-principal-suave: rgb(34 211 197 / 0.12);
+  --color-azul: #3d7bff;             /* azul eléctrico: segundo color */
+  --color-azul-claro: #8fb2ff;
+  --color-azul-suave: rgb(61 123 255 / 0.15);
+  --color-foco: #8fb2ff;             /* anillo del teclado */
+
+  --color-confirmado: #5eead4;
+  --color-confirmado-suave: rgb(94 234 212 / 0.12);
+  --color-error: #ff9aa2;
+  --color-error-suave: rgb(255 107 120 / 0.13);
+  --color-aviso: #ffd48a;
+  --color-aviso-suave: rgb(255 196 87 / 0.12);
+
+  --radio: 16px;
+  --radio-grande: 22px;
+  --radio-chico: 12px;
+  --sombra: 0 18px 40px -22px rgb(0 0 0 / 0.75);
+  --sombra-alta: 0 28px 60px -24px rgb(0 0 0 / 0.85);
+  --brillo-principal: 0 10px 24px -12px rgb(0 0 0 / 0.7); /* sombra neutra, sin brillo de color */
+  --alto-boton: 56px;
+
+  /* Letras: una sola familia, Instrument Sans, para títulos y texto */
+  --letra-titulo: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --letra: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --tracking-titulo: -0.022em;
+
+  /* Movimiento (curvas de las skills de Emil Kowalski) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --rapido: 160ms;
+  --medio: 240ms;
+  /* Distancia y desenfoque de las entradas; en "movimiento reducido" quedan en 0 */
+  --dx: 0px;
+  --dy: 10px;
+  --desenfoque: 6px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent; /* sin destello gris al tocar */
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip; /* las luces de fondo no deben ensanchar la página */
+  scroll-padding-top: 84px;
+  scroll-padding-bottom: 110px; /* para que el botón pegado abajo no tape lo enfocado */
+  background: var(--color-fondo);
+}
+
+/* Scroll suave para los saltos dentro de la página */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--letra);
+  font-size: 17px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Luz de fondo: turquesa arriba, azul a la derecha. Fija, detrás de todo. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 50% -12%, rgb(22 150 160 / 0.32), transparent 65%),
+    radial-gradient(700px 520px at 105% 45%, rgb(61 123 255 / 0.13), transparent 70%),
+    radial-gradient(600px 500px at -10% 90%, rgb(34 211 197 / 0.07), transparent 70%);
+}
+
+main {
+  flex: 1;
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--letra-titulo);
+  line-height: 1.1;
+  margin: 0 0 0.5em;
+  font-weight: 600;
+  letter-spacing: var(--tracking-titulo);
+  text-wrap: balance;
+  color: #fff;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.3rem;
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: var(--color-principal);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: rgb(34 211 197 / 0.35);
+  color: #fff;
+}
+
+/* Campos a 16 px o más: así el celular no hace zoom al escribir */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  font-size: max(16px, 1em);
+  color: inherit;
+}
+
+button,
+a,
+label,
+summary,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+button,
+summary,
+.boton,
+.eleccion,
+.cinta__chip,
+.opcion-toque,
+.filtro-oficio,
+.pestana,
+.segmento {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Foco visible para quien usa teclado */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.contenedor {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.saltar {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 20;
+  padding: 12px 16px;
+  background: var(--color-principal);
+  color: var(--color-sobre-principal);
+  border-radius: var(--radio-chico);
+}
+
+.saltar:focus {
+  top: 8px;
+}
+
+.icono {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.ayuda {
+  color: var(--color-texto-suave);
+}
+
+.nota {
+  color: var(--color-texto-suave);
+  font-size: 0.94rem;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .contenedor {
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  h1 {
+    font-size: 2.6rem;
+  }
+}
+
+/* ---------- Movimiento ---------- */
+
+/* Entrada general: aparece, sube un poco y se enfoca (el desenfoque une el cambio) */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(var(--escala, 1));
+    filter: blur(var(--desenfoque));
+  }
+}
+
+/* Entrada de cada pantalla: un solo movimiento para todo el contenido */
+main.entrada > * {
+  --desenfoque: 4px;
+  animation: entrar var(--medio) var(--ease-out) backwards;
+}
+
+/* En el registro, la pantalla llega desde el lado hacia donde se avanza */
+main.entrada[data-direccion="adelante"] > * {
+  --dx: 28px;
+  --dy: 0px;
+}
+main.entrada[data-direccion="atras"] > * {
+  --dx: -28px;
+  --dy: 0px;
+}
+
+/* Aparecer al bajar: los elementos con data-revelar (ver js/app.js) */
+[data-revelar] {
+  opacity: 0;
+  transform: translateY(28px);
+  filter: blur(8px);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 900ms var(--ease-out),
+    filter 700ms var(--ease-out);
+  transition-delay: var(--retraso, 0ms);
+}
+
+[data-revelar].visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* Movimiento reducido: sin desplazamientos ni desenfoques, solo fundidos cortos */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  main.entrada[data-direccion] > * {
+    --dx: 0px !important;
+    --dy: 0px !important;
+    --desenfoque: 0px !important;
+    --escala: 1 !important;
+  }
+  [data-revelar] {
+    transform: none;
+    filter: none;
+    transition: opacity 200ms linear;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

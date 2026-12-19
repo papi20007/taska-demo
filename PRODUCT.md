@@ -1,0 +1,63 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+- **People who know a trade but have no CV** (cleaning, cooking, construction, electricity, childcare and elder care, gardening, security, delivery and more), in El Salvador. They mostly use the site on simple Android phones with little mobile data. They sign up in a 10-step registration and want to be found for work.
+- **People who hire**, both **businesses** (restaurants, offices, construction, warehouses) and **households** (domestic work: cleaning, cooking, childcare, elder care). They search by trade, zone, schedule or transport, open a profile and request contact.
+- **The taska team (admin)**, who call each worker's reference to confirm it and track contact requests (New → Contacted → Hired).
+
+## Product Purpose
+
+taska connects people who know a trade, with no CV, to businesses and households that need to hire. Success means **more hires**: workers who get a job through the platform.
+
+Current stage: a demo with no server, being prepared for **testing with real users** (a pilot with workers and employers).
+
+## Positioning
+
+Profiles with a **confirmed reference**: the taska team calls the worker's previous employer, client or coworker and marks the profile as confirmed. Hiring rests on a confirmed reference, not a CV.
+
+## Operating Context
+
+- Workers register on their own phone, possibly at a job fair, on cheap Android devices with slow connections.
+- Employers search and filter, then fill in a contact request form.
+- The admin panel is used by the team to confirm references and change request status.
+- Each screen has its own URL hash (`#buscar`, `#perfil/7`, `#registro/3`) so the phone's back button works.
+
+## Capabilities and Constraints
+
+- Static HTML/CSS/JS, no build step, no server. Data lives in the browser's localStorage; "Reiniciar demo" resets it.
+- Lists (trades, zones, transport, experience, availability) live in `js/config.js`. Trades show alphabetically with "Otro oficio" last.
+- Name and tagline set in `js/config.js` (`taska`, "Trabajo, conectado.").
+- The admin panel has **no password**: demo only, never use with real people's data.
+- Undecided / missing for the real version: server and database, secure admin access with audit log of who confirmed each reference, privacy policy and data deletion/export under Salvadoran law, phone verification (SMS/WhatsApp), reference-call script and log, notifications to workers, server-side photo storage.
+- Cards avoid `backdrop-filter` (only the scrolled header uses it) to keep low-end phones fast.
+
+## Brand Commitments
+
+- Name **taska**, tagline **"Trabajo, conectado."**, block-built logo (see favicon in `index.html` and `js/iconos.js`).
+- Copy in Spanish (`es-SV`) using **tú** («Crea tu perfil», «¿Cómo te llamas?»), plain dictionary words and short sentences. **No voseo** («tenés», «querés»).
+- Fonts are bundled locally with their OFL license in `css/OFL.txt`; keep the license file.
+
+## Evidence on Hand
+
+- 14 invented sample workers and 2 sample requests in `js/datos.js` (fake phones starting with 7000). No real people, testimonials, statistics or partner logos exist: do not fabricate them.
+
+## Product Principles
+
+1. **Trust through confirmed references.** The confirmed-reference badge is the core promise; make it visible and honest.
+2. **Built for the worker's phone.** Cheap Android, little data, possibly low reading confidence: fast, light, large touch targets, short words.
+3. **Serve both sides plainly.** Workers and employers (businesses and households) each get a clear path from the home page.
+4. **Hires are the measure.** Every flow should move toward a contact request that becomes a hire.
+5. **Honest demo.** Never present sample data as real, and never invite real personal data into the unsecured demo.
+
+## Accessibility & Inclusion
+
+- Respects `prefers-reduced-motion` (only short fades).
+- Minimum text contrast 4.5:1.
+- Pending: screen reader review with TalkBack on Android.

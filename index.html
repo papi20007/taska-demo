@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es-SV">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#08111f">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="taska: trabajo por oficio en El Salvador, sin currículum y con referencias confirmadas.">
+  <title>taska</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2711%27 fill=%27%2308111f%27/%3E%3Crect x=%2718%27 y=%274%27 width=%2711%27 height=%2711%27 rx=%271.5%27 fill=%27white%27/%3E%3Crect x=%277%27 y=%2715%27 width=%2711%27 height=%2711%27 rx=%271.5%27 fill=%27white%27/%3E%3Crect x=%2718%27 y=%2715%27 width=%2711%27 height=%2711%27 rx=%271.5%27 fill=%27%232ee6d6%27/%3E%3Crect x=%2729%27 y=%2715%27 width=%2711%27 height=%2711%27 rx=%271.5%27 fill=%27%2322c7d4%27/%3E%3Cpath d=%27M18 26h11v5a4 4 0 0 0 4 4h7v9H31a13 13 0 0 1-13-13z%27 fill=%27%233a6dff%27/%3E%3C/svg%3E">
+  <!-- Letra Instrument Sans (licencia libre OFL, ver css/OFL.txt).
+       Está en css/fuentes/ y se pide en cuanto carga la página; mientras llega, se ve la letra del sistema. -->
+  <link rel="preload" href="css/fuentes/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fuente.css?v=14">
+  <link rel="stylesheet" href="css/base.css?v=14">
+  <link rel="stylesheet" href="css/componentes.css?v=14">
+  <link rel="stylesheet" href="css/pantallas.css?v=14">
+</head>
+<body>
+  <a class="saltar" href="#app">Ir al contenido</a>
+
+  <header class="encabezado">
+    <div class="contenedor encabezado__fila">
+      <a class="marca" href="#inicio">
+        <span class="marca__logo" data-logo aria-hidden="true"></span>
+        <span data-nombre>taska</span>
+      </a>
+      <nav class="menu" aria-label="Principal">
+        <a href="#buscar">Busco personal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="contenedor" tabindex="-1"></main>
+
+  <footer class="pie">
+    <div class="contenedor pie__fila">
+      <p class="aviso-demo">Demo: datos de ejemplo</p>
+      <button type="button" class="boton-texto" id="reiniciar">Reiniciar demo</button>
+    </div>
+  </footer>
+
+  <noscript><p class="contenedor">Esta página necesita JavaScript activado.</p></noscript>
+
+  <!-- El orden importa: primero configuración y datos, al final app.js -->
+  <script src="js/config.js?v=14"></script>
+  <script src="js/datos.js?v=14"></script>
+  <script src="js/almacen.js?v=14"></script>
+  <script src="js/iconos.js?v=14"></script>
+  <script src="js/componentes.js?v=14"></script>
+  <script src="js/pantallas/inicio.js?v=14"></script>
+  <script src="js/pantallas/registro.js?v=14"></script>
+  <script src="js/pantallas/buscar.js?v=14"></script>
+  <script src="js/pantallas/perfil.js?v=14"></script>
+  <script src="js/pantallas/solicitud.js?v=14"></script>
+  <script src="js/pantallas/panel.js?v=14"></script>
+  <script src="js/app.js?v=14"></script>
+</body>
+</html>

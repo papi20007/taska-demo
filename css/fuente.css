@@ -1,0 +1,9 @@
+/* Letra Instrument Sans (licencia libre OFL). Keep OFL.txt with this file.
+   Una sola familia para títulos y texto; pesos de 400 a 700. */
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("fuentes/instrument-sans.woff2") format("woff2");
+}
