@@ -21,8 +21,8 @@ const CONFIG = {
     NUNCA pongas aquí la clave secreta ("secret" o "service_role").
   */
   supabase: {
-    url: "",
-    clave: "",
+    url: "https://dqaassgrteqjrlqucirl.supabase.co",
+    clave: "sb_publishable_aHYzfxLzwP9FiF2cqwbZCw_soBSySsl",
   },
 
   // Solo en modo demo (sin Supabase): código para entrar al panel (#panel).
