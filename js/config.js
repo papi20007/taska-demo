@@ -11,9 +11,22 @@ const CONFIG = {
   // Frase corta que acompaña al nombre.
   lema: "Trabajo, conectado.",
 
-  // Código para entrar al panel del equipo (dirección #panel).
-  // Cámbialo antes de la prueba. OJO: cualquiera que mire el código de la página
-  // puede leerlo; no protege datos reales (ver README).
+  /*
+    BASE DE DATOS (Supabase). Ver SUPABASE.md para crearla.
+    - Con "url" y "clave" llenos: los registros y solicitudes de todas las
+      personas llegan a la misma base de datos, y el equipo entra al panel
+      con su correo y contraseña.
+    - Vacíos: la página funciona como demo; cada navegador guarda solo lo suyo.
+    "clave" es la clave PÚBLICA del proyecto ("publishable" o "anon").
+    NUNCA pongas aquí la clave secreta ("secret" o "service_role").
+  */
+  supabase: {
+    url: "",
+    clave: "",
+  },
+
+  // Solo en modo demo (sin Supabase): código para entrar al panel (#panel).
+  // Cualquiera que mire el código de la página puede leerlo; no protege nada.
   codigoPanel: "taska2026",
 
   // Los departamentos, municipios y distritos están en js/territorio.js.

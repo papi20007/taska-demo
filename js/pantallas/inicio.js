@@ -31,13 +31,6 @@ Pantallas.inicio = (function () {
   }
 
   function mostrar(app) {
-    // Perfiles de ejemplo para la pila: primero los que tienen referencia confirmada.
-    const todos = Almacen.trabajadores();
-    const ejemplos = todos
-      .filter(function (t) { return t.referenciaConfirmada; })
-      .concat(todos.filter(function (t) { return !t.referenciaConfirmada; }))
-      .slice(0, 5);
-
     const preguntas = Pantallas.registro.total;
 
     // La animación de entrada de la portada solo se ve la primera vez en la sesión.
@@ -60,18 +53,7 @@ Pantallas.inicio = (function () {
       eleccion("eleccion--personal", "#buscar", "buscar", "Busco personal", "Mira perfiles con referencias") +
       "</div>" +
       "</div>" +
-      (ejemplos.length
-        ? '<div class="hero__escena" aria-hidden="true"><div class="hero__capa">' +
-          '<p class="hero__ejemplo">Así se ve un perfil · ejemplo</p>' +
-          '<div class="hero__tarjeta"><div class="pila">' +
-          ejemplos
-            .map(function (t, i) {
-              return UI.tarjeta(t).replace('<article class="tarjeta"', '<article class="tarjeta" data-lugar="' + Math.min(i, 3) + '"');
-            })
-            .join("") +
-          "</div></div>" +
-          "</div></div>"
-        : "") +
+      escena(Almacen.perfiles(), "") +
       "</section>" +
 
       // 2. CÓMO FUNCIONA
@@ -86,6 +68,46 @@ Pantallas.inicio = (function () {
       "</section>";
 
     marcaEnEncabezado(app.querySelector(".hero__marca"));
+    animarEscena(app);
+
+    // Si los perfiles todavía no llegan del servidor, la pila de tarjetas
+    // se agrega cuando lleguen, sin volver a dibujar la portada.
+    if (!Almacen.perfilesFrescos()) {
+      Almacen.cargarPerfiles()
+        .then(function (lista) {
+          const hero = app.querySelector(".hero");
+          if (!hero || !hero.isConnected || hero.querySelector(".hero__escena")) return;
+          hero.insertAdjacentHTML("beforeend", escena(lista, " hero__escena--tarde"));
+          animarEscena(app);
+        })
+        .catch(function () {
+          /* sin conexión: la portada funciona igual, solo sin la pila */
+        });
+    }
+  }
+
+  // La pila de tarjetas de la portada: primero las que tienen referencia confirmada.
+  function escena(todos, clase) {
+    const ejemplos = todos
+      .filter(function (t) { return t.referenciaConfirmada; })
+      .concat(todos.filter(function (t) { return !t.referenciaConfirmada; }))
+      .slice(0, 5);
+    if (!ejemplos.length) return "";
+    return (
+      '<div class="hero__escena' + clase + '" aria-hidden="true"><div class="hero__capa">' +
+      '<p class="hero__ejemplo">Así se ve un perfil' + (Almacen.modo === "local" ? " · ejemplo" : "") + "</p>" +
+      '<div class="hero__tarjeta"><div class="pila">' +
+      ejemplos
+        .map(function (t, i) {
+          return UI.tarjeta(t).replace('<article class="tarjeta"', '<article class="tarjeta" data-lugar="' + Math.min(i, 3) + '"');
+        })
+        .join("") +
+      "</div></div>" +
+      "</div></div>"
+    );
+  }
+
+  function animarEscena(app) {
     inclinar(app.querySelector(".hero__escena"));
     pasarTarjetas(app.querySelector(".pila"));
   }

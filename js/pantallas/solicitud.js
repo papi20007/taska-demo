@@ -16,7 +16,7 @@ Pantallas.solicitud = (function () {
   }
 
   function mostrar(app, id) {
-    const t = Almacen.trabajador(id);
+    const t = Almacen.perfil(id);
     if (!t) {
       location.replace("#buscar");
       return;
@@ -40,7 +40,8 @@ Pantallas.solicitud = (function () {
       '<select class="campo__control" name="periodo" aria-label="Cada cuánto se paga"><option>al mes</option><option>a la quincena</option><option>por día</option></select>' +
       "</div>" + '<p class="campo__error" hidden></p></div>' +
       campo("fecha", "Fecha de inicio", '<input class="campo__control" type="date" name="fecha" min="' + hoy() + '">') +
-      '<div class="barra-accion"><button class="boton boton--principal boton--ancho" type="submit">Enviar solicitud</button></div>' +
+      '<div class="barra-accion"><button class="boton boton--principal boton--ancho" type="submit">Enviar solicitud</button>' +
+      '<p class="nota">Tus datos solo los ve el equipo de ' + esc(CONFIG.nombre) + ", para coordinar el contacto.</p></div>" +
       "</form></div>";
 
     const form = app.querySelector("form");
@@ -91,12 +92,25 @@ Pantallas.solicitud = (function () {
       }
 
       datos.trabajadorId = t.id;
-      const s = Almacen.agregarSolicitud(datos);
-      if (!s) {
-        ponerError(form.querySelector(".barra-accion"), "No pudimos guardar la solicitud. Intenta de nuevo con «Enviar solicitud».");
-        return;
-      }
-      confirmar(app, t, s);
+      const boton = form.querySelector('button[type="submit"]');
+      if (boton.disabled) return; // ya se está enviando
+      boton.disabled = true;
+      boton.textContent = "Enviando…";
+      ponerError(form.querySelector(".barra-accion"), "");
+      Almacen.agregarSolicitud(datos)
+        .then(function (s) {
+          confirmar(app, t, s);
+        })
+        .catch(function () {
+          boton.disabled = false;
+          boton.textContent = "Enviar solicitud";
+          ponerError(
+            form.querySelector(".barra-accion"),
+            Almacen.modo === "nube"
+              ? "No pudimos enviar la solicitud. Revisa tu conexión a internet e intenta de nuevo con «Enviar solicitud»."
+              : "No pudimos guardar la solicitud. Intenta de nuevo con «Enviar solicitud»."
+          );
+        });
     });
   }
 

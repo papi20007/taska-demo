@@ -8,12 +8,12 @@ var Pantallas = window.Pantallas || {};
 Pantallas.perfil = {
   mostrar: function (app, id) {
     const esc = UI.esc;
-    const t = Almacen.trabajador(id);
+    const t = Almacen.perfil(id);
 
     if (!t) {
       app.innerHTML =
         '<div class="vacio vacio--pagina"><h1>No encontramos este perfil</h1>' +
-        "<p>Puede que el demo se haya reiniciado.</p>" +
+        "<p>" + (Almacen.modo === "local" ? "Puede que el demo se haya reiniciado." : "Puede que ya no esté disponible.") + "</p>" +
         '<a class="boton boton--principal" href="#buscar">Ver todos los perfiles</a></div>';
       return;
     }

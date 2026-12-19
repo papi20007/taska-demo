@@ -392,6 +392,14 @@ main.entrada > .hero--entrada {
   --escala: 0.96;
 }
 
+/* Cuando la pila llega después (datos del servidor), entra sola con un fundido */
+.hero__escena--tarde {
+  animation: entrar 700ms var(--ease-out) backwards;
+  --dy: 24px;
+  --escala: 0.97;
+  --desenfoque: 0px;
+}
+
 /* Los bloques del logo se arman uno por uno, desde arriba */
 .hero--entrada .logo--hero .logo__b {
   animation: bloque 560ms var(--ease-out) backwards;
@@ -444,7 +452,8 @@ main.entrada > .hero--entrada {
   }
   .hero--entrada .hero__texto > *,
   .hero--entrada .hero__firma,
-  .hero--entrada .hero__escena {
+  .hero--entrada .hero__escena,
+  .hero__escena--tarde {
     --dx: 0px;
     --dy: 0px;
     --escala: 1;
@@ -1030,6 +1039,15 @@ main.entrada > .hero--entrada {
   margin-bottom: 20px;
 }
 
+/* Mientras llegan los datos del servidor */
+.cargando {
+  margin: 64px 0;
+  color: var(--color-texto-suave);
+  font-weight: 600;
+  text-align: center;
+  animation: fundir 300ms var(--ease-out) 100ms backwards;
+}
+
 @media (min-width: 480px) {
   .filtros__campos {
     grid-template-columns: 1fr 1fr;
@@ -1273,6 +1291,25 @@ main.entrada > .hero--entrada {
   box-shadow: inset 0 0 0 1px rgb(255 212 138 / 0.25);
   color: var(--color-aviso);
   font-weight: 600;
+}
+
+/* Quién entró, y los botones Actualizar y Salir */
+.panel__sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 0 0 4px;
+  color: var(--color-texto-suave);
+}
+
+.panel__sesion strong {
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.panel #error-panel {
+  margin-top: 12px;
 }
 
 .panel__contenido h2 {

@@ -83,7 +83,7 @@ Pantallas.buscar = (function () {
   }
 
   function filtrar(f) {
-    return Almacen.trabajadores()
+    return Almacen.perfiles()
       .filter(function (t) {
         const transporte = t.transporte || [];
         if (f.habilidad && (t.habilidades || []).indexOf(f.habilidad) === -1) return false;

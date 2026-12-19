@@ -1,18 +1,34 @@
 /*
-  PANTALLA 6: PANEL DEL ADMINISTRADOR
-  -----------------------------------
-  OJO: no tiene contraseña. Es solo para el demo (ver README).
-  Aquí sí se ven los teléfonos, porque el administrador hace las llamadas.
+  PANTALLA 6: PANEL DEL EQUIPO
+  ----------------------------
+  Aquí sí se ven los teléfonos, porque el equipo hace las llamadas.
+
+  - Con Supabase (modo nube): se entra con correo y contraseña de una cuenta
+    del equipo. Se ven los registros y solicitudes de TODAS las personas.
+  - Sin Supabase (modo demo): se entra con el código de js/config.js y se
+    ve solo lo que está guardado en este navegador.
 */
 var Pantallas = window.Pantallas || {};
 
 Pantallas.panel = (function () {
   const esc = UI.esc;
+  const NUBE = Almacen.modo === "nube";
   let pestana = "registros";
+  let datos = null; // { trabajadores, solicitudes } tal como llegaron
+  let turno = 0;
 
+  function trabajador(id) {
+    return (
+      datos.trabajadores.find(function (t) {
+        return t.id === Number(id);
+      }) || null
+    );
+  }
+
+  /* ---------- Pestaña: registros ---------- */
   function registros() {
-    const todos = Almacen.trabajadores().slice().sort(function (a, b) {
-      return b.creado.localeCompare(a.creado);
+    const todos = datos.trabajadores.slice().sort(function (a, b) {
+      return String(b.creado).localeCompare(String(a.creado));
     });
     const porConfirmar = todos.filter(function (t) {
       return t.referencia && !t.referenciaConfirmada;
@@ -27,7 +43,9 @@ Pantallas.panel = (function () {
         ? '<div class="panel__lista">' + porConfirmar.map(filaRegistro).join("") + "</div>"
         : '<p class="ayuda">No hay referencias pendientes.</p>') +
       "<h2>Todos los demás (" + resto.length + ")</h2>" +
-      '<div class="panel__lista">' + resto.map(filaRegistro).join("") + "</div>"
+      (resto.length
+        ? '<div class="panel__lista">' + resto.map(filaRegistro).join("") + "</div>"
+        : '<p class="ayuda">Todavía no hay más registros.</p>')
     );
   }
 
@@ -62,14 +80,14 @@ Pantallas.panel = (function () {
     );
   }
 
+  /* ---------- Pestaña: solicitudes ---------- */
   function solicitudes() {
-    const lista = Almacen.solicitudes();
-    if (!lista.length) return '<p class="ayuda">Todavía no hay solicitudes.</p>';
-    return '<div class="panel__lista">' + lista.map(filaSolicitud).join("") + "</div>";
+    if (!datos.solicitudes.length) return '<p class="ayuda">Todavía no hay solicitudes.</p>';
+    return '<div class="panel__lista">' + datos.solicitudes.map(filaSolicitud).join("") + "</div>";
   }
 
   function filaSolicitud(s) {
-    const t = Almacen.trabajador(s.trabajadorId) || { nombre: "(perfil borrado)", telefono: "" };
+    const t = trabajador(s.trabajadorId) || { nombre: "(perfil borrado)", telefono: "" };
     const estados = CONFIG.estadosSolicitud
       .map(function (e) {
         return (
@@ -96,60 +114,123 @@ Pantallas.panel = (function () {
     );
   }
 
-  /*
-    CÓDIGO DEL EQUIPO
-    Antes de ver el panel se pide el código de CONFIG.codigoPanel.
-    Es solo una puerta para que nadie entre por casualidad: el código está en
-    el código de la página, así que NO protege datos reales (ver README).
-  */
-  function pedirCodigo(app) {
+  /* ---------- Entrada ---------- */
+  function pedirEntrada(app, aviso) {
+    const campos = NUBE
+      ? campo("correo", "Correo", '<input class="campo__control" id="f-correo" name="correo" type="email" autocomplete="username" inputmode="email" maxlength="120">') +
+        campo("clave", "Contraseña", '<input class="campo__control" id="f-clave" name="clave" type="password" autocomplete="current-password" maxlength="100">')
+      : campo("codigo", "Código del equipo", '<input class="campo__control" id="f-codigo" name="codigo" type="password" autocomplete="off" maxlength="30">');
+
     app.innerHTML =
       '<div class="panel panel--codigo">' +
       "<h1>Panel del equipo</h1>" +
-      '<p class="ayuda">Escribe el código del equipo para entrar.</p>' +
-      '<form class="formulario" novalidate>' +
-      '<div class="campo"><label class="campo__etiqueta" for="f-codigo">Código del equipo</label>' +
-      '<input class="campo__control" id="f-codigo" name="codigo" type="password" autocomplete="off" maxlength="30">' +
-      '<p class="campo__error" id="error-codigo" hidden></p></div>' +
+      '<p class="ayuda">' + (NUBE ? "Entra con el correo y la contraseña de tu cuenta del equipo." : "Escribe el código del equipo para entrar.") + "</p>" +
+      (aviso ? '<p class="aviso" role="alert">' + icono("alerta") + "<span>" + esc(aviso) + "</span></p>" : "") +
+      '<form class="formulario" novalidate>' + campos +
+      '<p class="campo__error" id="error-entrar" role="alert" hidden></p>' +
       '<button class="boton boton--principal boton--ancho" type="submit">Entrar</button>' +
       "</form></div>";
 
     const form = app.querySelector("form");
-    const entrada = form.querySelector("input");
-    const error = form.querySelector(".campo__error");
+    const boton = form.querySelector('button[type="submit"]');
+    const error = form.querySelector("#error-entrar");
+
+    function mostrarError(texto) {
+      error.innerHTML = icono("alerta") + "<span>" + esc(texto) + "</span>";
+      error.hidden = false;
+      const primero = form.querySelector(".campo__control");
+      form.querySelectorAll(".campo__control").forEach(function (c) {
+        c.setAttribute("aria-invalid", "true");
+        c.setAttribute("aria-describedby", "error-entrar");
+      });
+      primero.focus();
+    }
+
+    form.addEventListener("input", function () {
+      error.hidden = true;
+      form.querySelectorAll("[aria-invalid]").forEach(function (c) {
+        c.removeAttribute("aria-invalid");
+      });
+    });
+
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (entrada.value.trim() === CONFIG.codigoPanel) {
-        sessionStorage.setItem("panelAbierto", "1");
-        mostrar(app);
-        return;
+      if (boton.disabled) return;
+      const entrada = NUBE
+        ? { correo: form.correo.value, clave: form.clave.value }
+        : { codigo: form.codigo.value };
+      if (NUBE ? !entrada.correo.trim() || !entrada.clave : !entrada.codigo.trim()) {
+        return mostrarError(NUBE ? "Escribe tu correo y tu contraseña." : "Escribe el código del equipo.");
       }
-      error.textContent = entrada.value.trim()
-        ? "Ese código no es correcto. Revisa que esté bien escrito."
-        : "Escribe el código del equipo.";
-      error.hidden = false;
-      entrada.setAttribute("aria-invalid", "true");
-      entrada.setAttribute("aria-describedby", "error-codigo");
-      entrada.focus();
+      boton.disabled = true;
+      boton.textContent = "Entrando…";
+      Almacen.equipo
+        .entrar(entrada)
+        .then(function () {
+          mostrar(app);
+        })
+        .catch(function (err) {
+          boton.disabled = false;
+          boton.textContent = "Entrar";
+          if (err.tipo === "datos") {
+            mostrarError(NUBE ? "El correo o la contraseña no son correctos." : "Ese código no es correcto. Revisa que esté bien escrito.");
+          } else if (err.tipo === "ajeno") {
+            mostrarError("Esta cuenta no es del equipo. Pide que la agreguen (ver SUPABASE.md).");
+          } else {
+            mostrarError("No pudimos conectarnos. Revisa tu conexión a internet e intenta de nuevo.");
+          }
+        });
     });
   }
 
+  function campo(nombre, etiqueta, control) {
+    return '<div class="campo"><label class="campo__etiqueta" for="f-' + nombre + '">' + etiqueta + "</label>" + control + "</div>";
+  }
+
+  /* ---------- Panel ---------- */
   function mostrar(app) {
-    if (sessionStorage.getItem("panelAbierto") !== "1") {
-      pedirCodigo(app);
-      return;
-    }
-    const nuevas = Almacen.solicitudes().filter(function (s) {
+    if (!Almacen.equipo.dentro()) return pedirEntrada(app);
+
+    const mio = ++turno;
+    app.innerHTML = '<p class="cargando" role="status">Cargando el panel…</p>';
+    Almacen.datosPanel()
+      .then(function (d) {
+        if (mio !== turno || document.body.dataset.pantalla !== "panel") return;
+        datos = d;
+        pintar(app);
+      })
+      .catch(function (err) {
+        if (mio !== turno || document.body.dataset.pantalla !== "panel") return;
+        if (err.tipo === "sesion") return pedirEntrada(app, "Tu sesión terminó. Entra de nuevo.");
+        app.innerHTML =
+          '<div class="vacio vacio--pagina" role="alert"><h1>No pudimos cargar el panel</h1>' +
+          "<p>Revisa tu conexión a internet e intenta de nuevo.</p>" +
+          '<button type="button" class="boton boton--principal">Intentar de nuevo</button></div>';
+        app.querySelector("button").addEventListener("click", function () {
+          mostrar(app);
+        });
+      });
+  }
+
+  function pintar(app, foco) {
+    const nuevas = datos.solicitudes.filter(function (s) {
       return s.estado === "nueva";
     }).length;
-    const pendientes = Almacen.trabajadores().filter(function (t) {
+    const pendientes = datos.trabajadores.filter(function (t) {
       return t.referencia && !t.referenciaConfirmada;
     }).length;
+
+    const aviso = NUBE
+      ? '<p class="panel__sesion">' + (Almacen.equipo.correo() ? "<span>Entraste como <strong>" + esc(Almacen.equipo.correo()) + "</strong></span>" : "") +
+        '<button type="button" class="boton-texto" data-accion="actualizar">Actualizar</button>' +
+        '<button type="button" class="boton-texto" data-accion="salir">Salir</button></p>'
+      : '<p class="aviso">' + icono("alerta") + "<span>Modo demo: este panel solo muestra lo guardado en este navegador y tiene un código sencillo. Para ver los datos de todas las personas, conecta Supabase (ver SUPABASE.md).</span></p>";
 
     app.innerHTML =
       '<div class="panel">' +
       "<h1>Panel del equipo</h1>" +
-      '<p class="aviso">' + icono("alerta") + "<span>Este panel tiene solo un código sencillo porque es un demo. No lo uses con datos de personas reales hasta tener un servidor con cuentas para el equipo.</span></p>" +
+      aviso +
+      '<p class="error" id="error-panel" role="alert" hidden></p>' +
       '<div class="pestanas" role="tablist">' +
       boton("registros", "Registros", pendientes) +
       boton("solicitudes", "Solicitudes", nuevas) +
@@ -158,37 +239,85 @@ Pantallas.panel = (function () {
       (pestana === "registros" ? registros() : solicitudes()) +
       "</div></div>";
 
+    if (foco) {
+      const destino = app.querySelector(foco);
+      if (destino) destino.focus();
+    }
+
     app.querySelectorAll("[data-pestana]").forEach(function (b) {
       b.addEventListener("click", function () {
         pestana = b.dataset.pestana;
-        mostrar(app);
-        app.querySelector('[data-pestana="' + pestana + '"]').focus();
+        pintar(app, '[data-pestana="' + pestana + '"]');
       });
     });
 
+    const actualizar = app.querySelector('[data-accion="actualizar"]');
+    if (actualizar) actualizar.addEventListener("click", function () {
+      mostrar(app);
+    });
+    const salir = app.querySelector('[data-accion="salir"]');
+    if (salir) salir.addEventListener("click", function () {
+      Almacen.equipo.salir().then(function () {
+        datos = null;
+        pedirEntrada(app);
+      });
+    });
+
+    const error = app.querySelector("#error-panel");
+    function fallo(texto) {
+      error.innerHTML = icono("alerta") + "<span>" + esc(texto) + "</span>";
+      error.hidden = false;
+    }
+
+    // Confirmar o quitar una referencia. Se ve el cambio al instante y, si
+    // el servidor no lo guarda, se regresa como estaba y se avisa.
     const contenido = app.querySelector(".panel__contenido");
     contenido.addEventListener("click", function (e) {
       const confirmar = e.target.closest("[data-confirmar]");
       const quitar = e.target.closest("[data-quitar]");
       if (!confirmar && !quitar) return;
       const id = (confirmar || quitar).dataset.confirmar || (confirmar || quitar).dataset.quitar;
-      Almacen.marcarReferencia(id, !!confirmar);
-      mostrar(app);
-      // Dejar el foco en la misma persona después de redibujar
-      const destino = app.querySelector('[data-quitar="' + id + '"], [data-confirmar="' + id + '"]');
-      if (destino) destino.focus();
+      const t = trabajador(id);
+      if (!t) return;
+      const antes = t.referenciaConfirmada;
+      t.referenciaConfirmada = !!confirmar;
+      const enfocar = '[data-quitar="' + id + '"], [data-confirmar="' + id + '"]';
+      pintar(app, enfocar);
       // La insignia recién puesta aparece con una animación corta
       if (confirmar) {
+        const destino = app.querySelector(enfocar);
         const fila = destino && destino.closest(".fila");
         const nueva = fila && fila.querySelector(".insignia");
         if (nueva) nueva.classList.add("insignia--nueva");
       }
+      Almacen.marcarReferencia(id, !!confirmar).catch(function (err) {
+        t.referenciaConfirmada = antes;
+        if (err.tipo === "sesion") return pedirEntrada(app, "Tu sesión terminó. Entra de nuevo; el cambio no se guardó.");
+        pintar(app, enfocar);
+        app.querySelector("#error-panel").hidden = false;
+        app.querySelector("#error-panel").innerHTML = icono("alerta") + "<span>No se guardó el cambio de " + esc(t.nombre) + ". Revisa tu conexión e intenta de nuevo.</span>";
+      });
     });
+
     contenido.addEventListener("change", function (e) {
-      if (e.target.dataset.solicitud) {
-        Almacen.cambiarEstado(e.target.dataset.solicitud, e.target.value);
-        e.target.closest(".fila").className = "fila fila--" + e.target.value;
-      }
+      const sid = e.target.dataset.solicitud;
+      if (!sid) return;
+      const s = datos.solicitudes.find(function (x) {
+        return x.id === Number(sid);
+      });
+      if (!s) return;
+      const antes = s.estado;
+      s.estado = e.target.value;
+      const fila = e.target.closest(".fila");
+      fila.className = "fila fila--" + s.estado;
+      Almacen.cambiarEstado(sid, s.estado).catch(function (err) {
+        s.estado = antes;
+        if (err.tipo === "sesion") return pedirEntrada(app, "Tu sesión terminó. Entra de nuevo; el cambio no se guardó.");
+        fila.className = "fila fila--" + antes;
+        const anterior = fila.querySelector('input[value="' + antes + '"]');
+        if (anterior) anterior.checked = true;
+        fallo("No se guardó el cambio de estado. Revisa tu conexión e intenta de nuevo.");
+      });
     });
   }
 

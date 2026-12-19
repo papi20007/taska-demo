@@ -2,7 +2,10 @@
 
 **taska** (*Trabajo, conectado.*) es el demo de una plataforma que conecta a personas que saben un oficio, sin currículum, con empresas y hogares que necesitan contratar. Lo que la diferencia son los perfiles con **referencia confirmada**.
 
-> **Esto es un demo.** No tiene servidor: todo se guarda en el navegador (localStorage). Las 14 personas y las 2 solicitudes que trae son inventadas.
+La página tiene dos modos:
+
+- **Demo** (así viene): no tiene servidor y todo se guarda en el navegador (localStorage). Cada teléfono ve solo lo suyo. Las 14 personas y las 2 solicitudes que trae son inventadas.
+- **Con base de datos (Supabase)**: los registros y las solicitudes de todas las personas llegan al mismo lugar, y el equipo los ve en el panel entrando con correo y contraseña. Para activarlo, sigue **[SUPABASE.md](SUPABASE.md)**.
 
 ## Cómo abrirlo
 
@@ -10,12 +13,12 @@
 2. Si algo no carga, o las letras se ven distintas (los navegadores no cargan las letras desde archivos locales), abre una terminal en la carpeta y ejecuta uno de estos comandos:
    - `npx serve .` (si tienes Node)
    - `python -m http.server 8000` (si tienes Python) y entra a `http://localhost:8000`
-3. Para volver a empezar, usa el botón **Reiniciar demo** que está al pie de la página.
+3. Para volver a empezar, usa el botón **Reiniciar demo** que está al pie de la página (solo en modo demo).
 
 ### Recorrido para probarlo
 
 1. **Busco trabajo**: completa el registro de 12 pasos (incluye departamento, distrito, rango de edad, oficios y medio de transporte). Al final verás la tarjeta del perfil.
-2. **Panel del equipo**: entra a la dirección `#panel` (por ejemplo `index.html#panel`), escribe el código del equipo (`codigoPanel` en `js/config.js`) y toca *Marcar como confirmada* en la persona nueva.
+2. **Panel del equipo**: entra a la dirección `#panel` (por ejemplo `index.html#panel`). En modo demo se escribe el código del equipo (`codigoPanel` en `js/config.js`); con Supabase, el correo y la contraseña de una cuenta del equipo. Toca *Marcar como confirmada* en la persona nueva.
 3. **Busco personal**: filtra por oficio, departamento, distrito, horario o transporte, encuentra a la persona y abre su perfil.
 4. **Pedir contacto**: completa el formulario y verás la confirmación.
 5. Regresa al panel, abre la pestaña *Solicitudes* y cambia el estado.
@@ -80,30 +83,34 @@ css/
   componentes.css     Botones, campos, opciones, tarjetas, insignias, avatares.
   pantallas.css       Estilos propios de cada pantalla.
 js/
-  config.js           Nombre, oficios, transporte y demás listas.
-  datos.js            Las 14 personas de ejemplo.
-  almacen.js          Guarda y lee datos en localStorage.
+  config.js           Nombre, claves de Supabase, oficios y demás listas.
+  territorio.js       Departamentos, municipios y distritos.
+  datos.js            Las 14 personas de ejemplo (modo demo).
+  almacen.js          Guarda y lee datos: en Supabase o en localStorage.
   iconos.js           Dibujos SVG de un solo color.
   componentes.js      Avatar, insignia, tarjeta y funciones de ayuda.
   pantallas/          Una pantalla por archivo: inicio, registro, buscar,
                       perfil, solicitud y panel.
   app.js              Decide qué pantalla mostrar según la dirección (#).
+supabase/
+  esquema.sql         Tablas y reglas de acceso para Supabase.
+  ejemplos.sql        Las 14 personas de ejemplo, para Supabase (opcional).
 ```
 
 Cada pantalla tiene su propia dirección (`#buscar`, `#buscar/cocina`, `#perfil/7`, `#registro/3`...). Por eso el botón «atrás» del celular funciona.
 
-## Importante: el panel no es seguro
+## Importante: quién ve los datos
 
-El **Panel del equipo** ya no tiene enlace en la página y pide un código (`codigoPanel` en `js/config.js`; cámbialo antes de la prueba). Pero ese código está escrito en el código de la página: cualquiera que sepa mirarlo puede leerlo y entrar a ver los teléfonos. Es solo una puerta contra curiosos. **No uses este demo con datos de personas reales.**
+- **En modo demo**, el panel pide un código (`codigoPanel` en `js/config.js`), pero ese código está escrito en la página y cualquiera puede leerlo. Es solo una puerta contra curiosos. **No uses el modo demo con datos de personas reales.**
+- **Con Supabase**, el panel pide correo y contraseña, y la base de datos solo entrega teléfonos y referencias a las cuentas de la tabla `equipo`. Los visitantes ven los perfiles sin teléfonos. Las reglas están en `supabase/esquema.sql` y se explican en [SUPABASE.md](SUPABASE.md).
 
 ## Qué faltaría para la versión real
 
-- **Servidor y base de datos**, para que los datos no vivan en un solo navegador.
-- **Acceso seguro al panel**, con cuentas solo para el equipo y registro de quién confirmó cada referencia.
+- **Registro de quién confirmó cada referencia** y cuándo (las cuentas del equipo ya existen con Supabase).
 - **Protección de datos personales**: política de privacidad clara, forma de borrar el perfil y de pedir una copia de los datos, y revisión de la ley aplicable en El Salvador.
 - **Verificación del teléfono** de la persona, por ejemplo con un código por SMS o WhatsApp.
 - **Guion y registro de la llamada de referencia**: qué se pregunta, quién llamó y cuándo.
 - **Avisos a la persona** cuando una empresa se interesa (SMS o WhatsApp).
-- **Fotos guardadas en un servidor**, no dentro del navegador.
+- **Fotos en Supabase Storage**, en vez de guardarlas pequeñas dentro de la base de datos.
 - **Pruebas con trabajadores reales** en una feria de empleo, en celulares Android sencillos y con pocos datos.
 - **Revisión de accesibilidad** con lector de pantalla (TalkBack en Android).

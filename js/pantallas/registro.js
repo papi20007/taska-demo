@@ -301,7 +301,8 @@ Pantallas.registro = (function () {
         return (
           '<label class="casilla"><input type="checkbox" name="autoriza"' + (b.autoriza ? " checked" : "") + ">" +
           '<span class="casilla__caja">' + icono("check") + "</span>" +
-          "<span>Acepto que " + esc(CONFIG.nombre) + " guarde mis datos y muestre mi perfil a empresas y hogares que buscan personal. Mi número de teléfono no se muestra.</span></label>"
+          "<span>Acepto que " + esc(CONFIG.nombre) + " guarde mis datos y muestre mi perfil a empresas y hogares que buscan personal. Mi número de teléfono no se muestra.</span></label>" +
+          '<p class="nota">Tus datos solo los usa el equipo de ' + esc(CONFIG.nombre) + " para conectarte con trabajo. Si algún día quieres que borremos tu perfil, pídelo cuando te llamemos.</p>"
         );
       },
       leer: function (form, b) {
@@ -452,13 +453,17 @@ Pantallas.registro = (function () {
       if (n < TOTAL) {
         location.hash = "#registro/" + (n + 1);
       } else {
-        terminar(b, mostrarError);
+        terminar(b, mostrarError, boton);
       }
     });
   }
 
-  function terminar(b, mostrarError) {
-    const nuevo = Almacen.agregarTrabajador({
+  function terminar(b, mostrarError, boton) {
+    if (boton.disabled) return; // ya se está guardando
+    const textoBoton = boton.textContent;
+    boton.disabled = true;
+    boton.textContent = "Guardando…";
+    Almacen.agregarTrabajador({
       nombre: b.nombre,
       foto: b.foto || null,
       departamento: b.departamento,
@@ -475,15 +480,25 @@ Pantallas.registro = (function () {
       mayorEdad: true,
       autoriza: true,
       ejemplo: false,
-    });
-    if (!nuevo) return mostrarError("No pudimos guardar tu perfil en este teléfono. Quita la foto e intenta de nuevo con «Guardar mi perfil».");
-    Almacen.borrarBorrador();
-    sessionStorage.setItem("ultimoRegistro", String(nuevo.id));
-    location.replace("#registro/listo");
+    })
+      .then(function (nuevo) {
+        Almacen.recordarUltimo(nuevo);
+        Almacen.borrarBorrador();
+        location.replace("#registro/listo");
+      })
+      .catch(function () {
+        boton.disabled = false;
+        boton.textContent = textoBoton;
+        mostrarError(
+          Almacen.modo === "nube"
+            ? "No pudimos guardar tu perfil. Revisa tu conexión a internet e intenta de nuevo con «Guardar mi perfil»."
+            : "No pudimos guardar tu perfil en este teléfono. Quita la foto e intenta de nuevo con «Guardar mi perfil»."
+        );
+      });
   }
 
   function mostrarListo(app) {
-    const t = Almacen.trabajador(sessionStorage.getItem("ultimoRegistro"));
+    const t = Almacen.ultimoRegistro();
     if (!t) {
       location.replace("#registro/1");
       return;
