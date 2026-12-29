@@ -45,12 +45,12 @@ Pantallas.inicio = (function () {
       '<div class="hero__firma"><p class="hero__nombre">' + esc(CONFIG.nombre) + "</p>" +
       '<p class="hero__lema">' + esc(CONFIG.lema) + "</p></div></div>" +
       '<h1 class="hero__titulo">Tu trabajo <span class="resalte">habla por ti</span>.</h1>' +
-      '<p class="hero__bajada">Sin currículum. Conectamos a personas que saben un oficio con empresas y hogares que necesitan contratar.</p>' +
+      '<p class="hero__bajada">Sin currículum. Conectamos a personas que saben un oficio con empresas y hogares que necesitan contratar: personal fijo, trabajadores temporales o alguien para un trabajo específico.</p>' +
       '<p class="hero__como">' + icono("check") +
       "<span>Llamamos a un empleador o cliente anterior de cada persona. Si da buenas referencias, su perfil dice <strong>Referencia confirmada</strong>.</span></p>" +
       '<div class="elecciones">' +
       eleccion("eleccion--trabajo", "#registro/1", "maletin", "Busco trabajo", "Crea tu perfil con " + preguntas + " preguntas cortas") +
-      eleccion("eleccion--personal", "#buscar", "buscar", "Busco personal", "Mira perfiles con referencias") +
+      eleccion("eleccion--personal", "#buscar", "buscar", "Busco personal", "Fijo, temporal o para un trabajo específico") +
       "</div>" +
       "</div>" +
       escena(Almacen.perfiles(), "") +
@@ -65,6 +65,8 @@ Pantallas.inicio = (function () {
       paso(3, "Te llaman para trabajar", "Empresas y hogares piden tu contacto. Nosotros te llamamos para presentarte la oferta.") +
       "</ol>" +
       '<a class="boton boton--principal como__accion" href="#registro/1">Crear mi perfil</a>' +
+      '<p class="nota como__aviso">' + esc(CONFIG.nombre) + " solo hace la conexión entre las dos partes. No nos hacemos responsables de inconvenientes entre la persona trabajadora y quien la contrata. " +
+      '<a href="#condiciones">Leer las condiciones</a></p>' +
       "</section>";
 
     marcaEnEncabezado(app.querySelector(".hero__marca"));

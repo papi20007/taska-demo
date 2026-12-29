@@ -118,6 +118,141 @@ const UI = (function () {
     return "";
   }
 
+  // Una opción tocable (radio = una sola, checkbox = varias).
+  function opcion(tipo, nombre, id, texto, marcada, iconoNombre, esOficio) {
+    return (
+      '<label class="opcion-toque"' + (esOficio ? ' data-oficio="' + esc(id) + '"' : "") + ">" +
+      '<input type="' + tipo + '" name="' + nombre + '" value="' + esc(id) + '"' + (marcada ? " checked" : "") + ">" +
+      '<span class="opcion-toque__caja">' +
+      (iconoNombre ? icono(iconoNombre, "opcion-toque__icono") : "") +
+      '<span class="opcion-toque__texto">' + esc(texto) + "</span>" +
+      '<span class="opcion-toque__marca">' + icono("check") + "</span>" +
+      "</span></label>"
+    );
+  }
+
+  function opciones(tipo, nombre, lista, elegidas, modo) {
+    return (
+      '<div class="opciones' + (modo ? " opciones--" + modo : "") + '">' +
+      lista
+        .map(function (item) {
+          const id = typeof item === "string" ? item : item.id;
+          const texto = typeof item === "string" ? item : item.texto;
+          return opcion(tipo, nombre, id, texto, elegidas.indexOf(id) !== -1, modo === "iconos" || modo === "oficios" ? item.icono : null, modo === "oficios");
+        })
+        .join("") +
+      "</div>"
+    );
+  }
+
+  function marcados(form, nombre) {
+    return Array.prototype.map.call(form.querySelectorAll('input[name="' + nombre + '"]:checked'), function (i) {
+      return i.value;
+    });
+  }
+
+  function telefonoValido(numero) {
+    return /^[267]\d{7}$/.test(numero);
+  }
+
+  // Formato del teléfono mientras se escribe: 7000-0000
+  function telefonoAlEscribir(texto) {
+    const n = String(texto || "").replace(/\D/g, "").slice(0, 8);
+    return n.length > 4 ? n.slice(0, 4) + "-" + n.slice(4) : n;
+  }
+
+  // La etiqueta va unida al campo con "for" e "id"; el error queda fuera de la etiqueta.
+  function campo(nombre, etiqueta, control) {
+    const id = "f-" + nombre;
+    return (
+      '<div class="campo" data-campo="' + nombre + '"><label class="campo__etiqueta" for="' + id + '">' + etiqueta + "</label>" +
+      control.replace('name="' + nombre + '"', 'id="' + id + '" name="' + nombre + '"') +
+      '<p class="campo__error" hidden></p></div>'
+    );
+  }
+
+  function ponerError(caja, mensaje) {
+    let error = caja.querySelector(".campo__error");
+    if (!error) {
+      error = document.createElement("p");
+      error.className = "campo__error";
+      // En un grupo de opciones va arriba, junto al título; en un campo, debajo.
+      const titulo = caja.tagName === "FIELDSET" && caja.querySelector("legend");
+      if (titulo) titulo.after(error);
+      else caja.appendChild(error);
+    }
+    const id = "error-" + Math.random().toString(36).slice(2, 8);
+    error.id = error.id || id;
+    error.innerHTML = mensaje ? icono("alerta") + "<span>" + esc(mensaje) + "</span>" : "";
+    error.hidden = !mensaje;
+    caja.querySelectorAll('.campo__control:not([type="search"])').forEach(function (c) {
+      if (mensaje) {
+        c.setAttribute("aria-invalid", "true");
+        c.setAttribute("aria-describedby", error.id);
+      } else {
+        c.removeAttribute("aria-invalid");
+        c.removeAttribute("aria-describedby");
+      }
+    });
+  }
+
+  // Reduce la foto a 240 px para que no llene la memoria del navegador.
+  function achicarFoto(archivo, listo) {
+    const lector = new FileReader();
+    lector.onload = function () {
+      const img = new Image();
+      img.onload = function () {
+        const lado = 240;
+        const recorte = Math.min(img.width, img.height);
+        const canvas = document.createElement("canvas");
+        canvas.width = lado;
+        canvas.height = lado;
+        canvas
+          .getContext("2d")
+          .drawImage(img, (img.width - recorte) / 2, (img.height - recorte) / 2, recorte, recorte, 0, 0, lado, lado);
+        listo(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = function () {
+        listo(null);
+      };
+      img.src = lector.result;
+    };
+    lector.onerror = function () {
+      listo(null);
+    };
+    lector.readAsDataURL(archivo);
+  }
+
+  /*
+    Ventana para confirmar algo que no se puede deshacer.
+    El foco empieza en "Cancelar", para no borrar por accidente.
+  */
+  function confirmar(datos, alAceptar) {
+    const d = document.createElement("dialog");
+    d.className = "dialogo";
+    d.setAttribute("aria-labelledby", "dialogo-titulo");
+    d.setAttribute("aria-describedby", "dialogo-texto");
+    d.innerHTML =
+      '<form method="dialog"><h2 id="dialogo-titulo">' + esc(datos.titulo) + "</h2>" +
+      '<p id="dialogo-texto">' + esc(datos.texto) + "</p>" +
+      '<div class="dialogo__acciones">' +
+      '<button class="boton boton--secundario" value="no" autofocus>Cancelar</button>' +
+      '<button class="boton boton--peligro" value="si">' + esc(datos.boton) + "</button></div></form>";
+    // Con "Cancelar" o la tecla Escape solo se cierra.
+    d.addEventListener("close", function () {
+      d.remove();
+    });
+    // Se actúa al tocar el botón, sin esperar el aviso "close", que puede llegar tarde.
+    d.querySelector('[value="si"]').addEventListener("click", function (e) {
+      e.preventDefault();
+      d.close();
+      d.remove();
+      alAceptar();
+    });
+    document.body.appendChild(d);
+    d.showModal();
+  }
+
   /*
     Logo de taska: una "t" hecha con bloques.
     Cada bloque tiene su clase para la animación de la portada.
@@ -199,5 +334,13 @@ const UI = (function () {
     avatar: avatar,
     insignia: insignia,
     tarjeta: tarjeta,
+    opciones: opciones,
+    marcados: marcados,
+    telefonoValido: telefonoValido,
+    telefonoAlEscribir: telefonoAlEscribir,
+    campo: campo,
+    ponerError: ponerError,
+    achicarFoto: achicarFoto,
+    confirmar: confirmar,
   };
 })();

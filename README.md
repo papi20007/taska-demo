@@ -17,8 +17,8 @@ La página tiene dos modos:
 
 ### Recorrido para probarlo
 
-1. **Busco trabajo**: completa el registro de 12 pasos (incluye departamento, distrito, rango de edad, oficios y medio de transporte). Al final verás la tarjeta del perfil.
-2. **Panel del equipo**: entra a la dirección `#panel` (por ejemplo `index.html#panel`). En modo demo se escribe el código del equipo (`codigoPanel` en `js/config.js`); con Supabase, el correo y la contraseña de una cuenta del equipo. Toca *Marcar como confirmada* en la persona nueva.
+1. **Busco trabajo**: completa el registro de 13 pasos (incluye departamento, distrito, rango de edad, oficios, medio de transporte y número de DUI o pasaporte; al probar, escribe uno inventado). Al final verás la tarjeta del perfil.
+2. **Panel del equipo**: entra a la dirección `#panel` (por ejemplo `index.html#panel`). En modo demo se escribe el código del equipo (`codigoPanel` en `js/config.js`); con Supabase, el correo y la contraseña de una cuenta del equipo. Toca *Marcar como confirmada* en la persona nueva. Con **Editar** corriges cualquier dato de un perfil y con **Eliminar** lo borras junto con sus solicitudes (pregunta antes, porque no se puede deshacer).
 3. **Busco personal**: filtra por oficio, departamento, distrito, horario o transporte, encuentra a la persona y abre su perfil.
 4. **Pedir contacto**: completa el formulario y verás la confirmación.
 5. Regresa al panel, abre la pestaña *Solicitudes* y cambia el estado.
@@ -42,12 +42,19 @@ El nombre cambia en toda la página. Solo falta cambiar a mano la etiqueta `<tit
 
 Todo está en `js/config.js`:
 
-- `habilidades`: los 21 oficios y «Otro oficio». No van por categorías: en el registro y la búsqueda se muestran **en orden alfabético** (lo hace la página sola; no importa el orden en que los escribas). «Otro oficio» siempre queda al final. En el registro se ven como recuadros grandes con su `icono` arriba.
+- `habilidades`: los 123 oficios y «Otro oficio». Los que tienen `comun: true` se ven de entrada; los demás aparecen con el buscador o con «Ver todos los oficios». En `tambien` van otros nombres para encontrarlo (por ejemplo, «plomero» encuentra Fontanería). No van por categorías: en el registro y la búsqueda se muestran **en orden alfabético** (lo hace la página sola; no importa el orden en que los escribas). «Otro oficio» siempre queda al final. En el registro se ven como recuadros grandes con su `icono` arriba.
 - `transporte`: medios de transporte. Los que tienen `propio: true` cuentan para el filtro «Con transporte propio».
-- `edades`, `experiencia`, `disponibilidad`: las demás listas.
+- `edades`, `experiencia`, `disponibilidad`: las demás listas. `disponibilidad` incluye «Trabajos temporales» y «Trabajos específicos», que también sirven de filtro en la búsqueda.
+- `maximoOficios`: cuántos oficios puede elegir una persona. La base de datos acepta hasta 30.
 - Los 14 departamentos, 44 municipios y 262 distritos están en `js/territorio.js`. En el registro se elige el departamento y luego el distrito, agrupado por municipio; el municipio se guarda solo.
 
 Si agregas un oficio nuevo, ponle un `icono` que exista en `js/iconos.js` (o dibuja uno nuevo ahí). Si el nombre no existe, se usa el ícono de «Otro oficio».
+
+## Cómo cambiar las condiciones
+
+La página `#condiciones` explica que taska solo hace la conexión y no se hace responsable de problemas entre la persona y quien la contrata. El texto está en `js/pantallas/condiciones.js`. Si lo cambias, cambia también `condicionesFecha` en `js/config.js`: con cada registro y solicitud se guarda la fecha de las condiciones que se aceptaron.
+
+Es un texto sencillo, no una asesoría legal. Antes del lanzamiento conviene que lo revise un abogado.
 
 ## Cómo cambiar los colores
 
@@ -89,8 +96,10 @@ js/
   almacen.js          Guarda y lee datos: en Supabase o en localStorage.
   iconos.js           Dibujos SVG de un solo color.
   componentes.js      Avatar, insignia, tarjeta y funciones de ayuda.
+  documento.js        El campo de DUI o pasaporte y su revisión.
+  oficios.js          El buscador de oficios.
   pantallas/          Una pantalla por archivo: inicio, registro, buscar,
-                      perfil, solicitud y panel.
+                      perfil, solicitud, panel, editar y condiciones.
   app.js              Decide qué pantalla mostrar según la dirección (#).
 supabase/
   esquema.sql         Tablas y reglas de acceso para Supabase.
@@ -102,10 +111,11 @@ Cada pantalla tiene su propia dirección (`#buscar`, `#buscar/cocina`, `#perfil/
 ## Importante: quién ve los datos
 
 - **En modo demo**, el panel pide un código (`codigoPanel` en `js/config.js`), pero ese código está escrito en la página y cualquiera puede leerlo. Es solo una puerta contra curiosos. **No uses el modo demo con datos de personas reales.**
-- **Con Supabase**, el panel pide correo y contraseña, y la base de datos solo entrega teléfonos y referencias a las cuentas de la tabla `equipo`. Los visitantes ven los perfiles sin teléfonos. Las reglas están en `supabase/esquema.sql` y se explican en [SUPABASE.md](SUPABASE.md).
+- **Con Supabase**, el panel pide correo y contraseña, y la base de datos solo entrega teléfonos, documentos y referencias a las cuentas de la tabla `equipo`. Los visitantes ven los perfiles sin esos datos. Las reglas están en `supabase/esquema.sql` y se explican en [SUPABASE.md](SUPABASE.md).
 
 ## Qué faltaría para la versión real
 
+- **Verificación del documento**: la página solo revisa que el DUI o pasaporte esté bien escrito, no que sea verdadero ni que sea de esa persona.
 - **Registro de quién confirmó cada referencia** y cuándo (las cuentas del equipo ya existen con Supabase).
 - **Protección de datos personales**: política de privacidad clara, forma de borrar el perfil y de pedir una copia de los datos, y revisión de la ley aplicable en El Salvador.
 - **Verificación del teléfono** de la persona, por ejemplo con un código por SMS o WhatsApp.

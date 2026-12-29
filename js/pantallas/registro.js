@@ -10,45 +10,8 @@ var Pantallas = window.Pantallas || {};
 Pantallas.registro = (function () {
   const esc = UI.esc;
 
-  // Una opción tocable (radio = una sola, checkbox = varias).
-  function opcion(tipo, nombre, id, texto, marcada, iconoNombre) {
-    return (
-      '<label class="opcion-toque">' +
-      '<input type="' + tipo + '" name="' + nombre + '" value="' + esc(id) + '"' + (marcada ? " checked" : "") + ">" +
-      '<span class="opcion-toque__caja">' +
-      (iconoNombre ? icono(iconoNombre, "opcion-toque__icono") : "") +
-      '<span class="opcion-toque__texto">' + esc(texto) + "</span>" +
-      '<span class="opcion-toque__marca">' + icono("check") + "</span>" +
-      "</span></label>"
-    );
-  }
-
-  function opciones(tipo, nombre, lista, elegidas, modo) {
-    return (
-      '<div class="opciones' + (modo ? " opciones--" + modo : "") + '">' +
-      lista
-        .map(function (item) {
-          const id = typeof item === "string" ? item : item.id;
-          const texto = typeof item === "string" ? item : item.texto;
-          return opcion(tipo, nombre, id, texto, elegidas.indexOf(id) !== -1, modo === "iconos" || modo === "oficios" ? item.icono : null);
-        })
-        .join("") +
-      "</div>"
-    );
-  }
-
-  function marcados(form, nombre) {
-    return Array.prototype.map.call(form.querySelectorAll('input[name="' + nombre + '"]:checked'), function (i) {
-      return i.value;
-    });
-  }
-
   function soloNumeros(texto) {
     return String(texto || "").replace(/\D/g, "");
-  }
-
-  function telefonoValido(numero) {
-    return /^[267]\d{7}$/.test(numero);
   }
 
   /*
@@ -58,6 +21,7 @@ Pantallas.registro = (function () {
     - leer(form, b): copia lo escrito al borrador
     - validar(b): devuelve un mensaje de error, o "" si todo está bien
     - boton(b): el texto del botón principal (opcional)
+    - activar(form): pone a funcionar piezas propias del paso (opcional)
   */
   const pasos = [
     {
@@ -111,10 +75,10 @@ Pantallas.registro = (function () {
         const nombres = CONFIG.departamentos.map(function (d) {
           return d.nombre;
         });
-        return opciones("radio", "departamento", nombres, b.departamento ? [b.departamento] : []);
+        return UI.opciones("radio", "departamento", nombres, b.departamento ? [b.departamento] : []);
       },
       leer: function (form, b) {
-        const elegido = marcados(form, "departamento")[0] || "";
+        const elegido = UI.marcados(form, "departamento")[0] || "";
         // Si cambia el departamento, el distrito elegido antes ya no sirve.
         if (elegido !== b.departamento) {
           b.distrito = "";
@@ -140,14 +104,14 @@ Pantallas.registro = (function () {
             return (
               '<fieldset class="grupo-lugar">' +
               '<legend class="grupo-lugar__titulo">Municipio ' + esc(m.nombre) + "</legend>" +
-              opciones("radio", "distrito", m.distritos, elegidos) +
+              UI.opciones("radio", "distrito", m.distritos, elegidos) +
               "</fieldset>"
             );
           })
           .join("");
       },
       leer: function (form, b) {
-        b.distrito = marcados(form, "distrito")[0] || "";
+        b.distrito = UI.marcados(form, "distrito")[0] || "";
         b.municipio = Territorio.municipioDe(b.departamento, b.distrito);
       },
       validar: function (b) {
@@ -158,10 +122,10 @@ Pantallas.registro = (function () {
       titulo: "¿Qué edad tienes?",
       ayuda: "Elige tu rango de edad. Para registrarte necesitas tener 18 años o más.",
       campos: function (b) {
-        return opciones("radio", "edad", CONFIG.edades, b.edad ? [b.edad] : [], "lista");
+        return UI.opciones("radio", "edad", CONFIG.edades, b.edad ? [b.edad] : [], "lista");
       },
       leer: function (form, b) {
-        b.edad = marcados(form, "edad")[0] || "";
+        b.edad = UI.marcados(form, "edad")[0] || "";
       },
       validar: function (b) {
         return UI.textoDe(CONFIG.edades, b.edad) ? "" : "Elige tu rango de edad para continuar.";
@@ -169,22 +133,20 @@ Pantallas.registro = (function () {
     },
     {
       titulo: "¿Qué oficios sabes hacer?",
-      ayuda: "Elige todos los que ya hayas hecho. Están en orden alfabético.",
+      ayuda: "Elige todos los que ya hayas hecho. Si no ves el tuyo, escríbelo en el buscador.",
       campos: function (b) {
-        const elegidas = b.habilidades || [];
-        return (
-          opciones("checkbox", "habilidades", UI.oficiosOrdenados(), elegidas, "oficios") +
-          '<label class="campo campo--otra"' + (elegidas.indexOf("otra") === -1 ? " hidden" : "") + '>' +
-          '<span class="campo__etiqueta">¿Qué otro oficio sabes hacer?</span>' +
-          '<input class="campo__control" type="text" name="otraHabilidad" maxlength="40" value="' + esc(b.otraHabilidad) + '"></label>'
-        );
+        return Oficios.selector(b.habilidades || [], b.otraHabilidad, "¿Qué otro oficio sabes hacer?");
+      },
+      activar: function (form) {
+        Oficios.activar(form.querySelector("[data-oficios]"));
       },
       leer: function (form, b) {
-        b.habilidades = marcados(form, "habilidades");
+        b.habilidades = UI.marcados(form, "habilidades");
         b.otraHabilidad = b.habilidades.indexOf("otra") !== -1 ? form.otraHabilidad.value.trim() : "";
       },
       validar: function (b) {
         if (!b.habilidades || !b.habilidades.length) return "Elige al menos un oficio para continuar.";
+        if (b.habilidades.length > CONFIG.maximoOficios) return "Elige hasta " + CONFIG.maximoOficios + " oficios. Llevas " + b.habilidades.length + ": deja los que mejor sabes hacer.";
         if (b.habilidades.indexOf("otra") !== -1 && !b.otraHabilidad) return "Escribe qué otro oficio sabes hacer, o quita «Otro oficio».";
         return "";
       },
@@ -193,10 +155,10 @@ Pantallas.registro = (function () {
       titulo: "¿Cuánta experiencia tienes?",
       ayuda: "Cuenta trabajos formales, por tu cuenta o en casas particulares.",
       campos: function (b) {
-        return opciones("radio", "experiencia", CONFIG.experiencia, b.experiencia ? [b.experiencia] : [], "lista");
+        return UI.opciones("radio", "experiencia", CONFIG.experiencia, b.experiencia ? [b.experiencia] : [], "lista");
       },
       leer: function (form, b) {
-        b.experiencia = marcados(form, "experiencia")[0] || "";
+        b.experiencia = UI.marcados(form, "experiencia")[0] || "";
       },
       validar: function (b) {
         return b.experiencia ? "" : "Elige la opción que mejor describe tu experiencia.";
@@ -206,10 +168,10 @@ Pantallas.registro = (function () {
       titulo: "¿Cuándo puedes trabajar?",
       ayuda: "Puedes elegir más de una opción.",
       campos: function (b) {
-        return opciones("checkbox", "disponibilidad", CONFIG.disponibilidad, b.disponibilidad || [], "lista");
+        return UI.opciones("checkbox", "disponibilidad", CONFIG.disponibilidad, b.disponibilidad || [], "lista");
       },
       leer: function (form, b) {
-        b.disponibilidad = marcados(form, "disponibilidad");
+        b.disponibilidad = UI.marcados(form, "disponibilidad");
       },
       validar: function (b) {
         return b.disponibilidad && b.disponibilidad.length ? "" : "Elige al menos un horario para continuar.";
@@ -219,10 +181,10 @@ Pantallas.registro = (function () {
       titulo: "¿Cómo te mueves al trabajo?",
       ayuda: "Elige todos los que usas. A quien te contrata le ayuda saber si cuentas con transporte propio.",
       campos: function (b) {
-        return opciones("checkbox", "transporte", CONFIG.transporte, b.transporte || [], "iconos");
+        return UI.opciones("checkbox", "transporte", CONFIG.transporte, b.transporte || [], "iconos");
       },
       leer: function (form, b) {
-        b.transporte = marcados(form, "transporte");
+        b.transporte = UI.marcados(form, "transporte");
       },
       validar: function (b) {
         return b.transporte && b.transporte.length ? "" : "Elige al menos un medio de transporte para continuar.";
@@ -244,8 +206,24 @@ Pantallas.registro = (function () {
       validar: function (b) {
         if (!b.telefono) return "Escribe tu número para que podamos llamarte.";
         if (b.telefono.length !== 8) return "El número debe tener 8 dígitos. Escribiste " + b.telefono.length + ".";
-        if (!telefonoValido(b.telefono)) return "Revisa el número: debe empezar con 2, 6 o 7.";
+        if (!UI.telefonoValido(b.telefono)) return "Revisa el número: debe empezar con 2, 6 o 7.";
         return "";
+      },
+    },
+    {
+      titulo: "¿Cuál es tu número de documento?",
+      ayuda: "Lo pedimos para saber quién se registra. Solo lo ve nuestro equipo: no aparece en tu perfil.",
+      campos: function (b) {
+        return Documento.campos(b.documento);
+      },
+      activar: function (form) {
+        Documento.activar(form);
+      },
+      leer: function (form, b) {
+        b.documento = Documento.leer(form);
+      },
+      validar: function (b) {
+        return Documento.validar(b.documento);
       },
     },
     {
@@ -285,7 +263,7 @@ Pantallas.registro = (function () {
         const fin = " Si prefieres no agregar una referencia, deja todos los campos vacíos.";
         if (!r.nombre) return "Falta el nombre de tu referencia." + fin;
         if (!r.telefono) return "Falta el número de tu referencia." + fin;
-        if (r.telefono.length !== 8 || !telefonoValido(r.telefono)) return "Revisa el número de tu referencia: debe tener 8 dígitos y empezar con 2, 6 o 7.";
+        if (r.telefono.length !== 8 || !UI.telefonoValido(r.telefono)) return "Revisa el número de tu referencia: debe tener 8 dígitos y empezar con 2, 6 o 7.";
         if (r.telefono === b.telefono) return "La referencia debe ser otra persona, con otro número.";
         if (!r.relacion) return "Elige la relación entre tú y tu referencia.";
         return "";
@@ -296,20 +274,26 @@ Pantallas.registro = (function () {
     },
     {
       titulo: "Para terminar",
-      ayuda: "Marca la casilla para guardar tu perfil.",
+      ayuda: "Marca las dos casillas para guardar tu perfil.",
       campos: function (b) {
         return (
           '<label class="casilla"><input type="checkbox" name="autoriza"' + (b.autoriza ? " checked" : "") + ">" +
           '<span class="casilla__caja">' + icono("check") + "</span>" +
-          "<span>Acepto que " + esc(CONFIG.nombre) + " guarde mis datos y muestre mi perfil a empresas y hogares que buscan personal. Mi número de teléfono no se muestra.</span></label>" +
+          "<span>Acepto que " + esc(CONFIG.nombre) + " guarde mis datos y muestre mi perfil a empresas y hogares que buscan personal. Mi teléfono y mi documento no se muestran.</span></label>" +
+          '<label class="casilla"><input type="checkbox" name="condiciones"' + (b.condiciones ? " checked" : "") + ">" +
+          '<span class="casilla__caja">' + icono("check") + "</span>" +
+          "<span>Entiendo que " + esc(CONFIG.nombre) + " solo hace la conexión y no se hace responsable de inconvenientes con quien me contrate. " +
+          '<a href="#condiciones" target="_blank" rel="noopener">Leer las condiciones<span class="oculto"> (se abre en otra pestaña)</span></a></span></label>' +
           '<p class="nota">Tus datos solo los usa el equipo de ' + esc(CONFIG.nombre) + " para conectarte con trabajo. Si algún día quieres que borremos tu perfil, pídelo cuando te llamemos.</p>"
         );
       },
       leer: function (form, b) {
         b.autoriza = form.autoriza.checked;
+        b.condiciones = form.condiciones.checked;
       },
       validar: function (b) {
-        if (!b.autoriza) return "Marca la casilla para que podamos mostrar tu perfil a empresas y hogares.";
+        if (!b.autoriza) return "Marca la primera casilla para que podamos mostrar tu perfil a empresas y hogares.";
+        if (!b.condiciones) return "Marca la segunda casilla para aceptar las condiciones.";
         return "";
       },
       boton: function () {
@@ -377,7 +361,7 @@ Pantallas.registro = (function () {
       error.classList.add("error--sacudir");
       // Marcar en rojo el primer campo vacío; si ninguno está vacío, todos.
       const visibles = Array.prototype.filter.call(form.querySelectorAll(".campo__control"), function (c) {
-        return !c.closest("[hidden]");
+        return !c.closest("[hidden]") && c.type !== "search";
       });
       const vacio = visibles.find(function (c) {
         return !c.value.trim();
@@ -399,13 +383,11 @@ Pantallas.registro = (function () {
       });
     }
 
+    if (paso.activar) paso.activar(form);
+
     // Al escribir o tocar algo: guardar borrador, quitar error, actualizar botón.
     form.addEventListener("input", function (e) {
-      // Formato del teléfono mientras se escribe: 7000-0000
-      if (e.target.type === "tel") {
-        const d = soloNumeros(e.target.value).slice(0, 8);
-        e.target.value = d.length > 4 ? d.slice(0, 4) + "-" + d.slice(4) : d;
-      }
+      if (e.target.type === "tel") e.target.value = UI.telefonoAlEscribir(e.target.value);
       if (e.target.type === "file") return;
       paso.leer(form, b);
       Almacen.guardarBorrador(b);
@@ -427,7 +409,7 @@ Pantallas.registro = (function () {
         const f = archivo.files[0];
         if (!f) return;
         if (!/^image\//.test(f.type)) return mostrarError("Ese archivo no es una foto. Elige una imagen.");
-        achicarFoto(f, function (dataUrl) {
+        UI.achicarFoto(f, function (dataUrl) {
           if (!dataUrl) return mostrarError("No pudimos abrir esa foto. Prueba con otra o continúa sin foto.");
           b.foto = dataUrl;
           Almacen.guardarBorrador(b);
@@ -476,9 +458,11 @@ Pantallas.registro = (function () {
       disponibilidad: b.disponibilidad,
       transporte: b.transporte,
       telefono: b.telefono,
+      documento: b.documento,
       referencia: b.referencia || null,
       mayorEdad: true,
       autoriza: true,
+      condiciones: CONFIG.condicionesFecha, // qué versión de las condiciones aceptó
       ejemplo: false,
     })
       .then(function (nuevo) {
@@ -518,33 +502,6 @@ Pantallas.registro = (function () {
       "</ul></div>" +
       '<div class="barra-accion"><a class="boton boton--principal boton--ancho" href="#inicio">Volver al inicio</a></div>' +
       "</div>";
-  }
-
-  // Reduce la foto a 240 px para que no llene la memoria del navegador.
-  function achicarFoto(archivo, listo) {
-    const lector = new FileReader();
-    lector.onload = function () {
-      const img = new Image();
-      img.onload = function () {
-        const lado = 240;
-        const recorte = Math.min(img.width, img.height);
-        const canvas = document.createElement("canvas");
-        canvas.width = lado;
-        canvas.height = lado;
-        canvas
-          .getContext("2d")
-          .drawImage(img, (img.width - recorte) / 2, (img.height - recorte) / 2, recorte, recorte, 0, 0, lado, lado);
-        listo(canvas.toDataURL("image/jpeg", 0.8));
-      };
-      img.onerror = function () {
-        listo(null);
-      };
-      img.src = lector.result;
-    };
-    lector.onerror = function () {
-      listo(null);
-    };
-    lector.readAsDataURL(archivo);
   }
 
   // total: cuántos pasos tiene el registro (la portada lo usa en sus textos).

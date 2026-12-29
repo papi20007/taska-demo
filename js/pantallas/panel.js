@@ -1,7 +1,8 @@
 /*
   PANTALLA 6: PANEL DEL EQUIPO
   ----------------------------
-  Aquí sí se ven los teléfonos, porque el equipo hace las llamadas.
+  Aquí sí se ven los teléfonos y documentos. Desde aquí se confirman las
+  referencias y se editan o eliminan los perfiles.
 
   - Con Supabase (modo nube): se entra con correo y contraseña de una cuenta
     del equipo. Se ven los registros y solicitudes de TODAS las personas.
@@ -16,6 +17,62 @@ Pantallas.panel = (function () {
   let pestana = "registros";
   let datos = null; // { trabajadores, solicitudes } tal como llegaron
   let turno = 0;
+  let mensaje = ""; // se muestra una vez arriba del panel: "Se guardaron los cambios..."
+
+  function avisar(texto) {
+    mensaje = texto;
+  }
+
+  // Trae los registros solo si todavía no están. Lo usa la pantalla de editar.
+  function cargar() {
+    if (datos) return Promise.resolve(datos);
+    return Almacen.datosPanel().then(function (d) {
+      datos = d;
+      return d;
+    });
+  }
+
+  // Pregunta antes de borrar. También lo usa la pantalla de editar.
+  // "boton" se bloquea mientras el servidor responde.
+  function eliminar(t, boton, alTerminar, alFallar) {
+    const pedidos = datos.solicitudes.filter(function (s) {
+      return s.trabajadorId === t.id;
+    }).length;
+    UI.confirmar(
+      {
+        titulo: "¿Eliminar el perfil de " + t.nombre + "?",
+        texto:
+          "Se borrarán sus datos" +
+          (pedidos ? " y " + (pedidos === 1 ? "la solicitud de contacto que recibió" : "las " + pedidos + " solicitudes de contacto que recibió") : "") +
+          ". No se puede deshacer.",
+        boton: "Eliminar perfil",
+      },
+      function () {
+        const antes = boton.innerHTML;
+        boton.disabled = true;
+        boton.textContent = "Eliminando…";
+        Almacen.eliminarTrabajador(t.id)
+          .catch(function (err) {
+            if (err.tipo !== "noExiste") throw err; // si ya no existe, es lo que se quería
+          })
+          .then(function () {
+            datos.trabajadores = datos.trabajadores.filter(function (x) {
+              return x.id !== t.id;
+            });
+            datos.solicitudes = datos.solicitudes.filter(function (s) {
+              return s.trabajadorId !== t.id;
+            });
+            avisar("Se eliminó el perfil de " + t.nombre + ".");
+            alTerminar();
+          })
+          .catch(function (err) {
+            boton.disabled = false;
+            boton.innerHTML = antes;
+            alFallar(err);
+          });
+      }
+    );
+  }
 
   function trabajador(id) {
     return (
@@ -69,6 +126,7 @@ Pantallas.panel = (function () {
       '<p class="nota">Se registró el ' + esc(UI.fecha(t.creado)) + " · " + esc(Territorio.lugar(t)) + "</p></div></div>" +
       '<dl class="fila__datos">' +
       "<dt>Teléfono</dt><dd>" + esc(UI.telefono(t.telefono)) + "</dd>" +
+      "<dt>Documento</dt><dd>" + esc(Documento.texto(t.documento) || "Sin dato") + "</dd>" +
       "<dt>Lugar</dt><dd>" + esc([t.distrito, t.municipio, t.departamento].filter(Boolean).join(" · ") || t.zona || "Sin dato") + "</dd>" +
       "<dt>Edad</dt><dd>" + esc(UI.textoDe(CONFIG.edades, t.edad) || "Sin dato") + "</dd>" +
       "<dt>Oficios</dt><dd>" + esc(UI.nombresHabilidades(t).join(", ")) + "</dd>" +
@@ -76,6 +134,10 @@ Pantallas.panel = (function () {
       (r ? "<dt>Referencia</dt><dd>" + esc(r.nombre) + " · " + esc(UI.telefono(r.telefono)) + " · " + esc(r.relacion) + "</dd>" : "") +
       "</dl>" +
       '<div class="fila__accion">' + accion + "</div>" +
+      '<div class="fila__gestion">' +
+      '<a class="boton boton--secundario" href="#editar/' + t.id + '" aria-label="Editar el perfil de ' + esc(t.nombre) + '">' + icono("editar") + "Editar</a>" +
+      '<button type="button" class="boton boton--peligro" data-eliminar="' + t.id + '" aria-label="Eliminar el perfil de ' + esc(t.nombre) + '">' + icono("borrar") + "Eliminar</button>" +
+      "</div>" +
       "</article>"
     );
   }
@@ -87,7 +149,7 @@ Pantallas.panel = (function () {
   }
 
   function filaSolicitud(s) {
-    const t = trabajador(s.trabajadorId) || { nombre: "(perfil borrado)", telefono: "" };
+    const t = trabajador(s.trabajadorId) || { nombre: "un perfil eliminado", telefono: "" };
     const estados = CONFIG.estadosSolicitud
       .map(function (e) {
         return (
@@ -107,7 +169,7 @@ Pantallas.panel = (function () {
       "<dt>Salario</dt><dd>$" + esc(s.salario) + " " + esc(s.periodo) + "</dd>" +
       "<dt>Desde</dt><dd>" + esc(UI.fecha(s.fecha)) + "</dd>" +
       "<dt>Tel. de quien contrata</dt><dd>" + esc(UI.telefono(s.telefonoEmpresa)) + "</dd>" +
-      "<dt>Tel. trabajador</dt><dd>" + esc(UI.telefono(t.telefono)) + "</dd>" +
+      (t.telefono ? "<dt>Tel. trabajador</dt><dd>" + esc(UI.telefono(t.telefono)) + "</dd>" : "") +
       "</dl>" +
       '<fieldset class="segmentos"><legend>Estado</legend>' + estados + "</fieldset>" +
       "</article>"
@@ -231,6 +293,7 @@ Pantallas.panel = (function () {
       "<h1>Panel del equipo</h1>" +
       aviso +
       '<p class="error" id="error-panel" role="alert" hidden></p>' +
+      (mensaje ? '<p class="aviso aviso--listo" role="status" tabindex="-1">' + icono("check") + "<span>" + esc(mensaje) + "</span></p>" : "") +
       '<div class="pestanas" role="tablist">' +
       boton("registros", "Registros", pendientes) +
       boton("solicitudes", "Solicitudes", nuevas) +
@@ -238,6 +301,7 @@ Pantallas.panel = (function () {
       '<div class="panel__contenido" role="tabpanel" id="contenido-panel">' +
       (pestana === "registros" ? registros() : solicitudes()) +
       "</div></div>";
+    mensaje = "";
 
     if (foco) {
       const destino = app.querySelector(foco);
@@ -273,6 +337,30 @@ Pantallas.panel = (function () {
     // el servidor no lo guarda, se regresa como estaba y se avisa.
     const contenido = app.querySelector(".panel__contenido");
     contenido.addEventListener("click", function (e) {
+      const borrar = e.target.closest("[data-eliminar]");
+      if (borrar) {
+        const persona = trabajador(borrar.dataset.eliminar);
+        if (!persona) return;
+        const mio = turno;
+        // Si mientras tanto se cambió de pantalla, no se dibuja el panel encima.
+        const sigueAqui = function () {
+          return mio === turno && document.body.dataset.pantalla === "panel";
+        };
+        eliminar(
+          persona,
+          borrar,
+          function () {
+            if (sigueAqui()) pintar(app, ".aviso--listo");
+          },
+          function (err) {
+            if (!sigueAqui()) return;
+            if (err.tipo === "sesion") return pedirEntrada(app, "Tu sesión terminó. Entra de nuevo; el perfil no se eliminó.");
+            fallo("No se eliminó el perfil de " + persona.nombre + ". Revisa tu conexión e intenta de nuevo.");
+            error.scrollIntoView({ block: "center" });
+          }
+        );
+        return;
+      }
       const confirmar = e.target.closest("[data-confirmar]");
       const quitar = e.target.closest("[data-quitar]");
       if (!confirmar && !quitar) return;
@@ -329,5 +417,5 @@ Pantallas.panel = (function () {
     );
   }
 
-  return { mostrar: mostrar };
+  return { mostrar: mostrar, avisar: avisar, cargar: cargar, trabajador: trabajador, eliminar: eliminar };
 })();
