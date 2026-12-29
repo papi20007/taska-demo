@@ -57,17 +57,19 @@ Pantallas.buscar = (function () {
     );
   }
 
-  // Todos los oficios como botones, en orden alfabético.
+  // Los oficios como botones, en orden alfabético, con su buscador (ver js/oficios.js).
   function chipsOficio(valor) {
     const chip = function (id, texto, iconoNombre) {
       return (
-        '<label class="filtro-oficio">' +
+        '<label class="filtro-oficio"' + (id ? ' data-oficio="' + id + '"' : "") + ">" +
         '<input type="radio" name="habilidad" value="' + id + '"' + (valor === id ? " checked" : "") + ">" +
         "<span>" + (iconoNombre ? icono(iconoNombre) : "") + esc(texto) + "</span></label>"
       );
     };
     return (
-      '<fieldset class="filtros-oficio"><legend class="filtros__leyenda">Oficio</legend>' +
+      '<fieldset class="filtros-oficio" data-oficios><legend class="filtros__leyenda">Oficio</legend>' +
+      Oficios.buscador("Ejemplo: plomero") +
+      Oficios.sinResultados("No encontramos ese oficio. Prueba con otra palabra.") +
       '<div class="filtros-oficio__fila">' +
       chip("", "Todos") +
       UI.oficiosOrdenados()
@@ -78,7 +80,7 @@ Pantallas.buscar = (function () {
           return chip(h.id, h.texto, h.icono);
         })
         .join("") +
-      "</div></fieldset>"
+      "</div>" + Oficios.verTodos() + "</fieldset>"
     );
   }
 
@@ -122,7 +124,7 @@ Pantallas.buscar = (function () {
       '<div class="busqueda">' +
       '<div class="busqueda__titulo">' +
       "<h1>Personas para contratar</h1>" +
-      '<p class="ayuda">Abre un perfil para ver los detalles y pedir el contacto.</p>' +
+      '<p class="ayuda">Encuentra personal fijo, trabajadores temporales o alguien para un trabajo específico. Abre un perfil para ver los detalles y pedir el contacto.</p>' +
       "</div>" +
       '<form class="filtros" aria-label="Filtros">' +
       chipsOficio(f.habilidad) +
@@ -156,6 +158,8 @@ Pantallas.buscar = (function () {
     // En computadora los filtros se ven abiertos; en el celular, plegados
     // salvo que ya haya alguno elegido.
     mas.open = window.matchMedia("(min-width: 1024px)").matches || !!(f.departamento || f.disponibilidad || f.transporte || f.soloConfirmadas);
+
+    const revisarOficios = Oficios.activar(form.querySelector("[data-oficios]"));
 
     // El oficio elegido se desliza a la vista dentro de la fila de botones.
     const elegido = form.querySelector('input[name="habilidad"]:checked');
@@ -223,6 +227,8 @@ Pantallas.buscar = (function () {
       rehacerDistritos();
       form.disponibilidad.value = form.transporte.value = "";
       form.soloConfirmadas.checked = false;
+      form.querySelector("[data-oficio-texto]").value = "";
+      revisarOficios();
       form.querySelector(".filtros-oficio__fila").scrollLeft = 0;
       actualizar();
       form.querySelector('input[name="habilidad"][value=""]').focus();

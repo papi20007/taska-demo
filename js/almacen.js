@@ -75,8 +75,15 @@ const Almacen = (function () {
     });
   }
 
+  // El perfil ya no está: alguien más del equipo lo eliminó.
+  function noExiste() {
+    return Object.assign(new Error("no existe"), { tipo: "noExiste" });
+  }
+
   // Lo que se guarda para la pantalla "Perfil guardado", en los dos modos.
+  // (sin el documento, que ya no hace falta en el navegador).
   function recordarUltimo(t) {
+    t = Object.assign({}, t, { documento: null });
     try {
       sessionStorage.setItem("ultimoRegistro", JSON.stringify(t));
     } catch (e) {
@@ -95,6 +102,7 @@ const Almacen = (function () {
     const ahora = Date.now();
     const enUnaSemana = new Date(ahora + 7 * DIA).toISOString().slice(0, 10);
     return {
+      version: 5,
       siguienteId: 100,
       trabajadores: DATOS_EJEMPLO.trabajadores.map(function (t) {
         const copia = Object.assign({ foto: null, ejemplo: true }, t);
@@ -116,7 +124,7 @@ const Almacen = (function () {
   function cargarLocal() {
     try {
       const guardado = JSON.parse(localStorage.getItem(CLAVE_LOCAL));
-      if (guardado && Array.isArray(guardado.trabajadores)) return guardado;
+      if (guardado && Array.isArray(guardado.trabajadores)) return ponerAlDia(guardado);
     } catch (e) {
       /* si algo falla, empezamos de nuevo */
     }
@@ -132,6 +140,22 @@ const Almacen = (function () {
     } catch (e) {
       return false;
     }
+  }
+
+  // Datos del demo guardados antes de pedir documento: se conservan los
+  // registros y a las personas de ejemplo se les agrega lo nuevo.
+  function ponerAlDia(guardado) {
+    if (guardado.version >= 5) return guardado;
+    guardado.trabajadores.forEach(function (t) {
+      const ejemplo = t.ejemplo && DATOS_EJEMPLO.trabajadores.find(function (x) {
+        return x.id === t.id;
+      });
+      if (!ejemplo) return;
+      t.documento = ejemplo.documento;
+      t.disponibilidad = ejemplo.disponibilidad;
+    });
+    guardado.version = 5;
+    return guardado;
   }
 
   function trabajadorLocal(id) {
@@ -194,6 +218,32 @@ const Almacen = (function () {
         trabajadores: local.trabajadores.slice(),
         solicitudes: local.solicitudes.slice(),
       });
+    },
+
+    // Cambia los datos de un perfil. Si no caben, lo deja como estaba.
+    actualizarTrabajador: function (id, cambios) {
+      const t = trabajadorLocal(id);
+      if (!t) return Promise.reject(noExiste());
+      const antes = Object.assign({}, t);
+      Object.assign(t, cambios);
+      if (!guardarLocal()) {
+        Object.assign(t, antes);
+        return Promise.reject(new Error("sin espacio"));
+      }
+      cargadoEn = 0;
+      return Promise.resolve();
+    },
+
+    // Borra el perfil y sus solicitudes, igual que la base de datos.
+    eliminarTrabajador: function (id) {
+      local.trabajadores = local.trabajadores.filter(function (t) {
+        return t.id !== Number(id);
+      });
+      local.solicitudes = local.solicitudes.filter(function (s) {
+        return s.trabajadorId !== Number(id);
+      });
+      cargadoEn = 0;
+      return guardarLocal() ? Promise.resolve() : Promise.reject(new Error("sin espacio"));
     },
 
     marcarReferencia: function (id, confirmada) {
@@ -291,12 +341,38 @@ const Almacen = (function () {
     if ("telefono" in f) {
       // Datos completos: solo los recibe el equipo.
       t.telefono = f.telefono;
+      t.documento = f.documento_numero ? { tipo: f.documento_tipo, numero: f.documento_numero } : null;
       t.referencia = f.ref_nombre ? { nombre: f.ref_nombre, telefono: f.ref_telefono, relacion: f.ref_relacion } : null;
     } else {
       // Datos públicos: se sabe si tiene referencia y la relación, nada más.
       t.referencia = f.tiene_referencia ? { relacion: f.ref_relacion || "" } : null;
     }
     return t;
+  }
+
+  // De la página a la base de datos: las columnas que se llenan al registrarse o al editar.
+  function haciaFila(t) {
+    const r = t.referencia;
+    const d = t.documento;
+    return {
+      nombre: t.nombre,
+      foto: t.foto || null,
+      departamento: t.departamento,
+      municipio: t.municipio,
+      distrito: t.distrito,
+      edad: t.edad,
+      habilidades: t.habilidades,
+      otra_habilidad: t.otraHabilidad || null,
+      experiencia: t.experiencia,
+      disponibilidad: t.disponibilidad,
+      transporte: t.transporte,
+      telefono: t.telefono,
+      documento_tipo: d ? d.tipo : null,
+      documento_numero: d ? d.numero : null,
+      ref_nombre: r ? r.nombre : null,
+      ref_telefono: r ? r.telefono : null,
+      ref_relacion: r ? r.relacion : null,
+    };
   }
 
   function solicitudDesdeFila(f) {
@@ -380,28 +456,10 @@ const Almacen = (function () {
     },
 
     agregarTrabajador: function (t) {
-      const r = t.referencia;
       return pedir("/rest/v1/trabajadores", {
         metodo: "POST",
         prefer: "return=minimal",
-        cuerpo: {
-          nombre: t.nombre,
-          foto: t.foto || null,
-          departamento: t.departamento,
-          municipio: t.municipio,
-          distrito: t.distrito,
-          edad: t.edad,
-          habilidades: t.habilidades,
-          otra_habilidad: t.otraHabilidad || null,
-          experiencia: t.experiencia,
-          disponibilidad: t.disponibilidad,
-          transporte: t.transporte,
-          telefono: t.telefono,
-          ref_nombre: r ? r.nombre : null,
-          ref_telefono: r ? r.telefono : null,
-          ref_relacion: r ? r.relacion : null,
-          autoriza: !!t.autoriza,
-        },
+        cuerpo: Object.assign(haciaFila(t), { autoriza: !!t.autoriza, condiciones: t.condiciones || null }),
       }).then(function () {
         cargadoEn = 0; // la próxima búsqueda ya lo incluye
         t.creado = new Date().toISOString();
@@ -422,6 +480,7 @@ const Almacen = (function () {
           salario: Number(s.salario),
           periodo: s.periodo,
           fecha: s.fecha,
+          condiciones: s.condiciones || null,
         },
       }).then(function () {
         s.creado = new Date().toISOString();
@@ -480,6 +539,31 @@ const Almacen = (function () {
       });
     },
 
+    // Se pide de vuelta el id: si llega vacío, el perfil ya no existe.
+    actualizarTrabajador: function (id, cambios) {
+      const cuerpo = haciaFila(cambios);
+      if ("referenciaConfirmada" in cambios) cuerpo.referencia_confirmada = cambios.referenciaConfirmada;
+      return pedirEquipo("/rest/v1/trabajadores?select=id&id=eq." + Number(id), {
+        metodo: "PATCH",
+        prefer: "return=representation",
+        cuerpo: cuerpo,
+      }).then(function (filas) {
+        if (!filas || !filas.length) throw noExiste();
+        cargadoEn = 0;
+      });
+    },
+
+    // La base de datos borra también sus solicitudes ("on delete cascade").
+    eliminarTrabajador: function (id) {
+      return pedirEquipo("/rest/v1/trabajadores?select=id&id=eq." + Number(id), {
+        metodo: "DELETE",
+        prefer: "return=representation",
+      }).then(function (filas) {
+        if (!filas || !filas.length) throw noExiste();
+        cargadoEn = 0;
+      });
+    },
+
     marcarReferencia: function (id, confirmada) {
       return pedirEquipo("/rest/v1/trabajadores?id=eq." + Number(id), {
         metodo: "PATCH",
@@ -530,6 +614,8 @@ const Almacen = (function () {
       agregarSolicitud: modo.agregarSolicitud,
       equipo: modo.equipo,
       datosPanel: modo.datosPanel,
+      actualizarTrabajador: modo.actualizarTrabajador,
+      eliminarTrabajador: modo.eliminarTrabajador,
       marcarReferencia: modo.marcarReferencia,
       cambiarEstado: modo.cambiarEstado,
       reiniciar: modo.reiniciar,

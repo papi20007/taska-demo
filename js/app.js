@@ -2,7 +2,7 @@
   APP
   ---
   Decide qué pantalla mostrar según la dirección (lo que va después del #).
-  Ejemplos: #inicio, #registro/3, #buscar, #perfil/7, #solicitud/7, #panel
+  Ejemplos: #inicio, #registro/3, #buscar, #perfil/7, #solicitud/7, #panel, #editar/7, #condiciones
 */
 (function () {
   const app = document.getElementById("app");
@@ -151,6 +151,8 @@
       perfil: "Perfil · ",
       solicitud: "Solicitar contacto · ",
       panel: "Panel · ",
+      editar: "Editar perfil · ",
+      condiciones: "Condiciones · ",
     }[nombre] || "";
   }
 

@@ -29,11 +29,15 @@ Toma unos 10 minutos. Solo se hace una vez.
 
 | Quién | Qué puede hacer |
 | --- | --- |
-| Cualquier visitante | Registrarse, pedir contacto y ver perfiles **sin teléfonos ni datos de la referencia**. |
-| Cuentas del equipo | Ver todo, confirmar referencias, cambiar el estado de las solicitudes y borrar registros. |
+| Cualquier visitante | Registrarse, pedir contacto y ver perfiles **sin teléfonos, documentos ni datos de la referencia**. |
+| Cuentas del equipo | Ver todo, confirmar referencias, editar o eliminar perfiles y cambiar el estado de las solicitudes. |
 | Cualquier otra cuenta | Lo mismo que un visitante. |
 
 Un visitante no puede marcar su propia referencia como confirmada ni leer las solicitudes de otros.
+
+### Si ya tenías la base de datos
+
+Cuando `supabase/esquema.sql` cambie, vuelve a copiarlo todo, pégalo en el **SQL Editor** y toca **Run**. No borra datos: solo agrega lo que falta. Hazlo **antes** de publicar la página nueva; si no, los registros y las solicitudes no se podrán guardar.
 
 ## 3. Cerrar el registro de cuentas
 
@@ -86,6 +90,6 @@ Una cuenta que no está en la tabla `equipo` puede iniciar sesión, pero no ve n
 
 - **El plan gratis se pausa** si el proyecto pasa una semana sin uso. Se reactiva desde el panel de Supabase con un clic, sin perder datos.
 - **Fotos:** se guardan pequeñas (240 × 240) dentro de la base de datos. Para muchas personas convendría pasarlas a *Supabase Storage*.
-- **Borrar a alguien** que lo pida: en **Table Editor → trabajadores**, busca la fila y bórrala. Sus solicitudes se borran con ella.
-- **Abuso:** cualquiera puede enviar registros o solicitudes, como en cualquier formulario público. Si llega basura, se borra desde el Table Editor. Para la versión real convendría verificar el teléfono con un código por SMS o WhatsApp.
+- **Borrar a alguien** que lo pida: en el panel, toca **Eliminar** en su perfil. Sus solicitudes se borran con él.
+- **Abuso:** cualquiera puede enviar registros o solicitudes, como en cualquier formulario público. Si llega un registro falso, se elimina desde el panel. Para la versión real convendría verificar el teléfono con un código por SMS o WhatsApp.
 - **Los datos viejos del demo** (los guardados en cada navegador) no pasan a Supabase.
